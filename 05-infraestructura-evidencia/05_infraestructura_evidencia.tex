@@ -1,0 +1,155 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-tabla]{babel}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{lmodern}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{babel}
+\usepackage[hidelinks]{hyperref}
+
+\definecolor{codeBg}{HTML}{F8F9FA}
+\definecolor{codeBd}{HTML}{D0D7DE}
+\definecolor{kwBlue}{HTML}{0550AE}
+\definecolor{cmtGray}{HTML}{6E7781}
+
+\lstset{
+    backgroundcolor=\color{codeBg},
+    frame=single,
+    rulecolor=\color{codeBd},
+    basicstyle=\ttfamily\small,
+    keywordstyle=\color{kwBlue}\bfseries,
+    commentstyle=\color{cmtGray}\itshape,
+    breaklines=true,
+    columns=fullflexible,
+    keepspaces=true,
+    showstringspaces=false,
+    literate={á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1
+             {Á}{{\'A}}1 {É}{{\'E}}1 {Í}{{\'I}}1 {Ó}{{\'O}}1 {Ú}{{\'U}}1
+             {ñ}{{\~n}}1 {Ñ}{{\~N}}1
+}
+
+\newcommand{\evidenciaplaceholder}[1]{%
+\begin{tikzpicture}
+    \draw[dashed, thick, gray] (0,0) rectangle (0.95\textwidth, 3.6cm);
+    \node[align=center, text=gray!80!black, font=\sffamily\small, text width=0.88\textwidth] at (0.475\textwidth, 1.8cm)
+        {\textbf{Espacio reservado para captura de evidencia}\\ #1};
+\end{tikzpicture}%
+}
+
+\title{\textbf{Infraestructura y Evidencia de Funcionamiento}\\
+\large Orquestación de PostgreSQL, MongoDB y Redis con Docker Compose}
+\author{Proyecto Final}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\section{Definición de Infraestructura (\texttt{docker-compose.yml})}
+
+Los tres motores de persistencia políglota se despliegan aislados en contenedores independientes, con \textit{healthchecks} y scripts de inicialización automática para validar los modelos de datos diseñados.
+
+\begin{lstlisting}[caption={Archivo \texttt{docker-compose.yml} para levantar PostgreSQL, MongoDB y Redis.}]
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: ms-postgres
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: admin_password
+      POSTGRES_DB: ordenes_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - ./infra/postgres_init.sql:/docker-entrypoint-initdb.d/01_init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U admin -d ordenes_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  mongodb:
+    image: mongo:7
+    container_name: ms-mongo
+    environment:
+      MONGO_INITDB_DATABASE: catalogo_db
+    ports:
+      - "27017:27017"
+    volumes:
+      - ./infra/mongo_init.js:/docker-entrypoint-initdb.d/01_init.js:ro
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    container_name: ms-redis
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+\end{lstlisting}
+
+\section{Comandos de Verificación}
+
+\begin{lstlisting}[caption={Comandos para levantar contenedores y comprobar cada base de datos.}]
+# 1. Levantar servicios y verificar estado healthy
+docker compose up -d
+docker compose ps
+
+# 2. Verificar esquema y datos en PostgreSQL
+docker exec -it ms-postgres psql -U admin -d ordenes_db -c "\dt" -c "SELECT * FROM inventario;" -c "SELECT * FROM ordenes;"
+
+# 3. Verificar documentos JSON en MongoDB
+docker exec -it ms-mongo mongosh catalogo_db --eval "db.productos.find().pretty()"
+
+# 4. Cargar y consultar claves en Redis
+Get-Content infra/redis_seed.redis | docker exec -i ms-redis redis-cli
+docker exec -it ms-redis redis-cli KEYS "carrito:*"
+docker exec -it ms-redis redis-cli HGETALL carrito:usr_1042
+docker exec -it ms-redis redis-cli TTL carrito:usr_1042
+\end{lstlisting}
+
+\section{Evidencias de Ejecución}
+
+\noindent\textit{Nota:} Reemplaza cada recuadro comentando \texttt{\textbackslash evidenciaplaceholder} y descomentando el comando \texttt{\textbackslash includegraphics} correspondiente cuando guardes tus capturas en la carpeta \texttt{imagenes/}.
+
+\begin{figure}[htbp]
+\centering
+\evidenciaplaceholder{Salida de \texttt{docker compose ps} mostrando \texttt{ms-postgres}, \texttt{ms-mongo} y \texttt{ms-redis} en estado \texttt{Up (healthy)}.}
+% \includegraphics[width=0.95\textwidth]{imagenes/01_docker_ps.png}
+\caption{Contenedores activos y saludables mediante Docker Compose.}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\evidenciaplaceholder{Salida de \texttt{psql} mostrando tablas (\texttt{\textbackslash dt}) y registros en \texttt{inventario} y \texttt{ordenes}.}
+% \includegraphics[width=0.95\textwidth]{imagenes/02_postgres_evidencia.png}
+\caption{Verificación del esquema relacional y datos en PostgreSQL.}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\evidenciaplaceholder{Salida de \texttt{mongosh} mostrando los documentos JSON de \texttt{catalogo\_db.productos}.}
+% \includegraphics[width=0.95\textwidth]{imagenes/03_mongo_evidencia.png}
+\caption{Verificación de colecciones y documentos JSON en MongoDB.}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\evidenciaplaceholder{Salida de \texttt{redis-cli} mostrando \texttt{KEYS}, \texttt{HGETALL carrito:usr\_1042} y \texttt{TTL}.}
+% \includegraphics[width=0.95\textwidth]{imagenes/04_redis_evidencia.png}
+\caption{Verificación de claves, valores JSON y expiración TTL en Redis.}
+\end{figure}
+
+\end{document}

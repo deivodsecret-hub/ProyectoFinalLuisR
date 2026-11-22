@@ -1,0 +1,228 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-tabla]{babel}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{lmodern}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.multipart,babel}
+\usepackage[hidelinks]{hyperref}
+
+\definecolor{codeBg}{HTML}{F8F9FA}
+\definecolor{codeBd}{HTML}{D0D7DE}
+\definecolor{kwBlue}{HTML}{0550AE}
+\definecolor{strGreen}{HTML}{116329}
+\definecolor{cmtGray}{HTML}{6E7781}
+\definecolor{tblHead}{HTML}{DCEEFF}
+\definecolor{tblBd}{HTML}{4A86C8}
+
+\lstset{
+    language=SQL,
+    backgroundcolor=\color{codeBg},
+    frame=single,
+    rulecolor=\color{codeBd},
+    basicstyle=\ttfamily\footnotesize,
+    keywordstyle=\color{kwBlue}\bfseries,
+    stringstyle=\color{strGreen},
+    commentstyle=\color{cmtGray}\itshape,
+    breaklines=true,
+    columns=fullflexible,
+    keepspaces=true,
+    showstringspaces=false,
+    morekeywords={UUID,TIMESTAMPTZ,BIGSERIAL,NUMERIC,GENERATED,ALWAYS,STORED,RETURNING,EXTENSION,IF,EXISTS},
+    literate={á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1
+             {Á}{{\'A}}1 {É}{{\'E}}1 {Í}{{\'I}}1 {Ó}{{\'O}}1 {Ú}{{\'U}}1
+             {ñ}{{\~n}}1 {Ñ}{{\~N}}1 {¿}{{?`}}1 {¡}{{!`}}1
+}
+
+\title{\textbf{Modelo de Datos Relacional (PostgreSQL)}\\
+\large Microservicio de Órdenes e Inventario}
+\author{Proyecto Final}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\section{Diseño del Esquema Relacional}
+
+El microservicio de \textbf{Órdenes e Inventario} utiliza PostgreSQL para garantizar atomicidad, consistencia, aislamiento y durabilidad (ACID) en la generación de órdenes y el descuento de inventario. El campo \texttt{producto\_id} (\texttt{VARCHAR(24)}) mantiene una \textbf{referencia lógica} al identificador de MongoDB sin acoplar físicamente ambas bases de datos.
+
+\begin{figure}[htbp]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+    font=\sffamily\small,
+    entity/.style={
+        rectangle split, rectangle split parts=2,
+        rectangle split part fill={tblHead, white},
+        draw=tblBd, thick, rounded corners=3pt,
+        minimum width=5.6cm, align=left
+    },
+    rel/.style={-{Stealth[length=2.4mm]}, draw=black!75, thick}
+]
+
+\node[entity] (ordenes) at (0,0) {
+    \textbf{ordenes}
+    \nodepart{second}
+    \textbf{PK} \texttt{orden\_id} : UUID\\
+    \texttt{usuario\_id} : VARCHAR(50)\\
+    \texttt{estado} : VARCHAR(20)\\
+    \texttt{moneda} : CHAR(3)\\
+    \texttt{subtotal} : NUMERIC(12,2)\\
+    \texttt{impuestos} : NUMERIC(12,2)\\
+    \texttt{total} : NUMERIC(12,2)\\
+    \texttt{creado\_en} : TIMESTAMPTZ\\
+    \texttt{actualizado\_en} : TIMESTAMPTZ
+};
+
+\node[entity] (items) at (8.2,0) {
+    \textbf{orden\_items}
+    \nodepart{second}
+    \textbf{PK} \texttt{item\_id} : BIGSERIAL\\
+    \textbf{FK} \texttt{orden\_id} : UUID\\
+    \textbf{FK} \texttt{producto\_id} : VARCHAR(24)\\
+    \texttt{sku} : VARCHAR(50)\\
+    \texttt{nombre\_snapshot} : VARCHAR(150)\\
+    \texttt{cantidad} : INTEGER\\
+    \texttt{precio\_unitario} : NUMERIC(12,2)\\
+    \texttt{subtotal} : NUMERIC(12,2) \textit{(calc.)}
+};
+
+\node[entity] (movs) at (0,-6.2) {
+    \textbf{movimientos\_inventario}
+    \nodepart{second}
+    \textbf{PK} \texttt{movimiento\_id} : BIGSERIAL\\
+    \textbf{FK} \texttt{producto\_id} : VARCHAR(24)\\
+    \textbf{FK} \texttt{orden\_id} : UUID \textit{(nullable)}\\
+    \texttt{tipo} : VARCHAR(20)\\
+    \texttt{cantidad} : INTEGER\\
+    \texttt{creado\_en} : TIMESTAMPTZ
+};
+
+\node[entity] (inv) at (8.2,-6.2) {
+    \textbf{inventario}
+    \nodepart{second}
+    \textbf{PK} \texttt{producto\_id} : VARCHAR(24)\\
+    \textbf{UK} \texttt{sku} : VARCHAR(50)\\
+    \texttt{stock\_disponible} : INTEGER\\
+    \texttt{stock\_reservado} : INTEGER\\
+    \texttt{actualizado\_en} : TIMESTAMPTZ
+};
+
+\draw[rel] (ordenes.east) -- node[above, font=\sffamily\footnotesize] {contiene}
+           node[pos=0.12, below, font=\sffamily\scriptsize] {1}
+           node[pos=0.88, below, font=\sffamily\scriptsize] {1..*} (items.west);
+
+\draw[rel] (inv.north) -- node[right, font=\sffamily\footnotesize] {referencia}
+           node[pos=0.14, left, font=\sffamily\scriptsize] {1}
+           node[pos=0.86, left, font=\sffamily\scriptsize] {0..*} (items.south);
+
+\draw[rel] (inv.west) -- node[above, font=\sffamily\footnotesize] {registra}
+           node[pos=0.12, below, font=\sffamily\scriptsize] {1}
+           node[pos=0.88, below, font=\sffamily\scriptsize] {0..*} (movs.east);
+
+\draw[rel] (ordenes.south) -- node[right, font=\sffamily\footnotesize] {genera}
+           node[pos=0.14, left, font=\sffamily\scriptsize] {1}
+           node[pos=0.86, left, font=\sffamily\scriptsize] {0..*} (movs.north);
+
+\end{tikzpicture}%
+}
+\caption{Diagrama Entidad-Relación del microservicio de Órdenes e Inventario.}
+\label{fig:er-postgres}
+\end{figure}
+
+\newpage
+\section{Definición DDL (SQL)}
+
+\begin{lstlisting}[caption={Definición de tablas, restricciones e índices en PostgreSQL.}]
+CREATE EXTENSION IF NOT EXISTS pgcrypto;
+
+-- 1. Stock por producto (producto_id coincide con _id en MongoDB)
+CREATE TABLE inventario (
+    producto_id      VARCHAR(24) PRIMARY KEY,
+    sku              VARCHAR(50) NOT NULL UNIQUE,
+    stock_disponible INTEGER NOT NULL CHECK (stock_disponible >= 0),
+    stock_reservado  INTEGER NOT NULL DEFAULT 0 CHECK (stock_reservado >= 0),
+    actualizado_en   TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+-- 2. Encabezado de órdenes
+CREATE TABLE ordenes (
+    orden_id       UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    usuario_id     VARCHAR(50) NOT NULL,
+    estado         VARCHAR(20) NOT NULL DEFAULT 'PENDIENTE'
+                   CHECK (estado IN ('PENDIENTE', 'CONFIRMADA', 'PAGADA', 'ENVIADA', 'CANCELADA')),
+    moneda         CHAR(3) NOT NULL DEFAULT 'MXN',
+    subtotal       NUMERIC(12, 2) NOT NULL CHECK (subtotal >= 0),
+    impuestos      NUMERIC(12, 2) NOT NULL DEFAULT 0 CHECK (impuestos >= 0),
+    total          NUMERIC(12, 2) NOT NULL CHECK (total >= 0),
+    creado_en      TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    actualizado_en TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+-- 3. Detalle de artículos comprados (snapshot de precio y nombre)
+CREATE TABLE orden_items (
+    item_id         BIGSERIAL PRIMARY KEY,
+    orden_id        UUID NOT NULL REFERENCES ordenes(orden_id) ON DELETE CASCADE,
+    producto_id     VARCHAR(24) NOT NULL REFERENCES inventario(producto_id),
+    sku             VARCHAR(50) NOT NULL,
+    nombre_snapshot VARCHAR(150) NOT NULL,
+    cantidad        INTEGER NOT NULL CHECK (cantidad > 0),
+    precio_unitario NUMERIC(12, 2) NOT NULL CHECK (precio_unitario >= 0),
+    subtotal        NUMERIC(12, 2) GENERATED ALWAYS AS (cantidad * precio_unitario) STORED,
+    CONSTRAINT uq_orden_producto UNIQUE (orden_id, producto_id)
+);
+
+-- 4. Auditoría de movimientos de stock (kardex)
+CREATE TABLE movimientos_inventario (
+    movimiento_id BIGSERIAL PRIMARY KEY,
+    producto_id   VARCHAR(24) NOT NULL REFERENCES inventario(producto_id),
+    orden_id      UUID REFERENCES ordenes(orden_id),
+    tipo          VARCHAR(20) NOT NULL CHECK (tipo IN ('ENTRADA', 'RESERVA', 'SALIDA', 'LIBERACION')),
+    cantidad      INTEGER NOT NULL CHECK (cantidad > 0),
+    creado_en     TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+-- Índices para consultas frecuentes
+CREATE INDEX idx_ordenes_usuario_fecha ON ordenes (usuario_id, creado_en DESC);
+CREATE INDEX idx_orden_items_orden     ON orden_items (orden_id);
+CREATE INDEX idx_mov_inv_producto      ON movimientos_inventario (producto_id, creado_en DESC);
+\end{lstlisting}
+
+\section{Control Transaccional de Concurrencia (Checkout)}
+
+Para evitar condiciones de carrera cuando dos usuarios intentan comprar simultáneamente las últimas unidades de un producto, el descuento de inventario y el registro de la orden se ejecutan dentro de una misma transacción con bloqueo de fila (\texttt{FOR UPDATE}):
+
+\begin{lstlisting}[caption={Transacción ACID para descuento seguro de inventario y creación de orden.}]
+BEGIN;
+
+-- Bloqueo pesimista sobre la fila del producto
+SELECT stock_disponible
+FROM inventario
+WHERE producto_id = '673c9a1f8b2e4c1a2b3c4d01'
+FOR UPDATE;
+
+UPDATE inventario
+SET stock_disponible = stock_disponible - 1,
+    actualizado_en = NOW()
+WHERE producto_id = '673c9a1f8b2e4c1a2b3c4d01'
+  AND stock_disponible >= 1;
+
+WITH nueva_orden AS (
+    INSERT INTO ordenes (usuario_id, estado, moneda, subtotal, impuestos, total)
+    VALUES ('usr_1042', 'CONFIRMADA', 'MXN', 20280.00, 3244.80, 23524.80)
+    RETURNING orden_id
+)
+INSERT INTO orden_items (orden_id, producto_id, sku, nombre_snapshot, cantidad, precio_unitario)
+SELECT orden_id, '673c9a1f8b2e4c1a2b3c4d01', 'TECH-LAP-001', 'Laptop Pro 14', 1, 18500.00 FROM nueva_orden
+UNION ALL
+SELECT orden_id, '673c9a1f8b2e4c1a2b3c4d02', 'ROPA-SUD-002', 'Sudadera Urbana Oversize', 2, 890.00 FROM nueva_orden;
+
+COMMIT;
+\end{lstlisting}
+
+\end{document}

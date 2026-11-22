@@ -1,0 +1,23 @@
+# Claves privadas y credenciales (NUNCA subir al repositorio)
+*.pem
+*.key
+*.ppk
+llave.pem
+.env
+.env.*
+
+# Archivos accidentales de SCP/SSH
+ubuntu@*
+
+# Temporales de compilación LaTeX
+*.aux
+*.log
+*.out
+*.toc
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+
+# Sistema operativo
+.DS_Store
+Thumbs.db

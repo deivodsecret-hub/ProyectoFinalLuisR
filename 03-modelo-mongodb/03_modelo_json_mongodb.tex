@@ -1,0 +1,190 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-tabla,es-noshorthands]{babel}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{lmodern}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{listings}
+\usepackage[hidelinks]{hyperref}
+
+\definecolor{codeBg}{HTML}{F8F9FA}
+\definecolor{codeBd}{HTML}{D0D7DE}
+\definecolor{jsonKey}{HTML}{0550AE}
+\definecolor{jsonStr}{HTML}{116329}
+\definecolor{jsonNum}{HTML}{953800}
+\definecolor{cmtGray}{HTML}{6E7781}
+
+\lstdefinelanguage{json}{
+    basicstyle=\ttfamily\footnotesize,
+    showstringspaces=false,
+    breaklines=true,
+    columns=fullflexible,
+    keepspaces=true,
+    frame=single,
+    backgroundcolor=\color{codeBg},
+    rulecolor=\color{codeBd},
+    string=[s]{"}{"},
+    stringstyle=\color{jsonStr},
+    morekeywords={true,false,null},
+    keywordstyle=\color{jsonKey}\bfseries,
+    literate=
+     *{0}{{{\color{jsonNum}0}}}{1}
+      {1}{{{\color{jsonNum}1}}}{1}
+      {2}{{{\color{jsonNum}2}}}{1}
+      {3}{{{\color{jsonNum}3}}}{1}
+      {4}{{{\color{jsonNum}4}}}{1}
+      {5}{{{\color{jsonNum}5}}}{1}
+      {6}{{{\color{jsonNum}6}}}{1}
+      {7}{{{\color{jsonNum}7}}}{1}
+      {8}{{{\color{jsonNum}8}}}{1}
+      {9}{{{\color{jsonNum}9}}}{1}
+      {á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1
+      {Á}{{\'A}}1 {É}{{\'E}}1 {Í}{{\'I}}1 {Ó}{{\'O}}1 {Ú}{{\'U}}1
+      {ñ}{{\~n}}1 {Ñ}{{\~N}}1 {¿}{{?`}}1 {¡}{{!`}}1
+}
+
+\lstdefinelanguage{jsmongo}{
+    basicstyle=\ttfamily\footnotesize,
+    showstringspaces=false,
+    breaklines=true,
+    columns=fullflexible,
+    keepspaces=true,
+    frame=single,
+    backgroundcolor=\color{codeBg},
+    rulecolor=\color{codeBd},
+    morekeywords={db,createIndex,unique,true,false},
+    keywordstyle=\color{jsonKey}\bfseries,
+    morestring=[b]",
+    stringstyle=\color{jsonStr},
+    morecomment=[l]{//},
+    commentstyle=\color{cmtGray}\itshape,
+    literate={á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1
+             {Á}{{\'A}}1 {É}{{\'E}}1 {Í}{{\'I}}1 {Ó}{{\'O}}1 {Ú}{{\'U}}1
+             {ñ}{{\~n}}1 {Ñ}{{\~N}}1
+}
+
+\title{\textbf{Modelo de Datos Documental --- Ejemplos JSON (MongoDB)}\\
+\large Microservicio de Catálogo}
+\author{Proyecto Final}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\section{Estructura de Colecciones}
+
+El microservicio de \textbf{Catálogo} utiliza MongoDB para almacenar productos heterogéneos sin rigidez de columnas. La Tabla~\ref{tab:colecciones} describe las colecciones principales de la base de datos \texttt{catalogo\_db}.
+
+\begin{table}[htbp]
+\centering
+\caption{Colecciones definidas en MongoDB (\texttt{catalogo\_db}).}
+\label{tab:colecciones}
+\begin{tabularx}{\textwidth}{@{}l l X@{}}
+\toprule
+\textbf{Colección} & \textbf{Clave primaria} & \textbf{Propósito} \\
+\midrule
+\texttt{categorias} & \texttt{\_id} (\texttt{string}) & Clasificación de productos y metadatos de atributos esperados por categoría. \\
+\addlinespace
+\texttt{productos} & \texttt{\_id} (24 hex) & Ficha completa del producto con subdocumento polimórfico \texttt{atributos}, precio, etiquetas e imágenes. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Ejemplos de Documentos JSON}
+
+\subsection{Colección \texttt{categorias}}
+
+\begin{lstlisting}[language=json, caption={Documento de ejemplo en la colección \texttt{categorias}.}]
+{
+  "_id": "cat_electronica",
+  "nombre": "Electrónica",
+  "slug": "electronica",
+  "activa": true,
+  "atributos_sugeridos": [
+    "procesador",
+    "ram_gb",
+    "almacenamiento_gb",
+    "pantalla_pulgadas"
+  ]
+}
+\end{lstlisting}
+
+\newpage
+\subsection{Colección \texttt{productos} --- Ejemplo 1 (Electrónica)}
+
+\begin{lstlisting}[language=json, caption={Documento JSON de producto de categoría Electrónica.}]
+{
+  "_id": "673c9a1f8b2e4c1a2b3c4d01",
+  "sku": "TECH-LAP-001",
+  "nombre": "Laptop Pro 14",
+  "descripcion": "Portátil ligera para desarrollo y trabajo diario.",
+  "categoria_id": "cat_electronica",
+  "marca": "NovaTech",
+  "precio": 18500.00,
+  "moneda": "MXN",
+  "activo": true,
+  "etiquetas": ["laptop", "portatil", "ryzen"],
+  "imagenes": [
+    "https://cdn.tienda.local/productos/TECH-LAP-001/front.webp",
+    "https://cdn.tienda.local/productos/TECH-LAP-001/side.webp"
+  ],
+  "atributos": {
+    "procesador": "Ryzen 7 8840U",
+    "ram_gb": 16,
+    "almacenamiento_gb": 512,
+    "pantalla_pulgadas": 14.0
+  },
+  "creado_en": "2026-11-20T08:00:00Z",
+  "actualizado_en": "2026-11-20T08:00:00Z"
+}
+\end{lstlisting}
+
+\subsection{Colección \texttt{productos} --- Ejemplo 2 (Ropa)}
+
+En la misma colección conviven documentos con atributos específicos completamente distintos sin requerir tablas auxiliares ni campos nulos:
+
+\begin{lstlisting}[language=json, caption={Documento JSON de producto de categoría Ropa (esquema polimórfico).}]
+{
+  "_id": "673c9a1f8b2e4c1a2b3c4d02",
+  "sku": "ROPA-SUD-002",
+  "nombre": "Sudadera Urbana Oversize",
+  "descripcion": "Sudadera de algodón peinado corte holgado.",
+  "categoria_id": "cat_ropa",
+  "marca": "Kova Wear",
+  "precio": 890.00,
+  "moneda": "MXN",
+  "activo": true,
+  "etiquetas": ["sudadera", "oversize", "invierno"],
+  "imagenes": [
+    "https://cdn.tienda.local/productos/ROPA-SUD-002/negro.webp"
+  ],
+  "atributos": {
+    "tallas_disponibles": ["S", "M", "L", "XL"],
+    "color": "Negro",
+    "material": "80% Algodón, 20% Poliéster",
+    "corte": "Oversize"
+  },
+  "creado_en": "2026-11-20T08:00:00Z",
+  "actualizado_en": "2026-11-20T08:00:00Z"
+}
+\end{lstlisting}
+
+\newpage
+\section{Índices Recomendados}
+
+\begin{lstlisting}[language=jsmongo, caption={Índices en MongoDB para unicidad de SKU, filtrado y búsqueda de texto.}]
+// Unicidad de código comercial SKU
+db.productos.createIndex({ sku: 1 }, { unique: true });
+
+// Filtrado frecuente por categoría, estado activo y rango de precio
+db.productos.createIndex({ categoria_id: 1, activo: 1, precio: 1 });
+
+// Búsqueda de texto completo sobre nombre, descripción y etiquetas
+db.productos.createIndex({ nombre: "text", descripcion: "text", etiquetas: "text" });
+\end{lstlisting}
+
+\end{document}

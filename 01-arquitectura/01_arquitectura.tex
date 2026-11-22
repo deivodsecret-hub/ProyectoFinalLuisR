@@ -1,0 +1,171 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-tabla]{babel}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{lmodern}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{float}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit,backgrounds,babel,calc}
+\usepackage[hidelinks]{hyperref}
+
+\definecolor{carritoBg}{HTML}{F3E8FA}
+\definecolor{carritoBd}{HTML}{9E7BB5}
+\definecolor{catalogoBg}{HTML}{EBF7E8}
+\definecolor{catalogoBd}{HTML}{7AA674}
+\definecolor{ordenesBg}{HTML}{FDF1E2}
+\definecolor{ordenesBd}{HTML}{C99A63}
+\definecolor{svcFill}{HTML}{DCEEFF}
+\definecolor{svcBd}{HTML}{4A86C8}
+\definecolor{gwFill}{HTML}{ECEFF4}
+\definecolor{gwBd}{HTML}{6B7C93}
+\definecolor{dbFill}{HTML}{FDE2E4}
+\definecolor{dbBd}{HTML}{C93B4B}
+\definecolor{apiFill}{HTML}{FFF3CD}
+\definecolor{apiBd}{HTML}{D4A017}
+\definecolor{commBlue}{HTML}{1D5FA7}
+
+\title{\textbf{Diseño de la Arquitectura de Microservicios}\\
+\large E-Commerce con Persistencia Políglota}
+\author{Proyecto Final}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\section{Diagrama de Arquitectura}
+
+La Figura~\ref{fig:arquitectura} muestra la arquitectura basada en tres microservicios independientes desacoplados detrás de un \textit{API Gateway}. Cada microservicio aplica el patrón \textbf{Database-per-Service} (acceso exclusivo a su propio motor de datos) y se comunica con los demás únicamente mediante API REST.
+
+\begin{figure}[htbp]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+    font=\sffamily\small,
+    svc/.style={rectangle, rounded corners=4pt, draw=svcBd, fill=svcFill, thick,
+                minimum width=3.1cm, minimum height=1.0cm, align=center},
+    gw/.style={rectangle, rounded corners=4pt, draw=gwBd, fill=gwFill, thick,
+               minimum width=2.4cm, minimum height=1.1cm, align=center},
+    api/.style={rectangle, rounded corners=8pt, draw=apiBd, fill=apiFill, thick,
+                minimum width=2.5cm, minimum height=0.85cm, align=center, font=\sffamily\footnotesize},
+    db/.style={cylinder, shape border rotate=90, draw=dbBd, fill=dbFill, thick,
+               minimum width=1.9cm, minimum height=1.15cm, aspect=0.25, align=center},
+    sync/.style={-{Stealth[length=2.5mm]}, draw=gwBd, thick},
+    excl/.style={-{Stealth[length=2.5mm]}, draw=dbBd, very thick},
+    inter/.style={-{Stealth[length=2.5mm]}, draw=commBlue, dashed, thick},
+    lbl/.style={font=\sffamily\footnotesize, fill=white, inner sep=2pt}
+]
+
+% Cliente y Gateway
+\node[draw=gwBd, rounded corners=4pt, fill=white, thick, minimum width=2.2cm, minimum height=1.1cm, align=center]
+    (cli) at (0,0) {\textbf{Cliente}\\(Web / Móvil)};
+\node[gw] (gw) at (3.4,0) {\textbf{API Gateway}\\{\scriptsize HTTPS / Auth}};
+
+% Microservicio Carrito
+\node[api] (api_car) at (7.2, 4.6) {\textbf{API Carrito}\\(REST)};
+\node[svc] (svc_car) at (11.8, 4.6) {\textbf{Carrito Service}};
+\node[db]  (db_red)  at (16.5, 4.6) {\textbf{Redis}};
+
+% Microservicio Catálogo
+\node[api] (api_cat) at (7.2, 0.0) {\textbf{API Catálogo}\\(REST)};
+\node[svc] (svc_cat) at (11.8, 0.0) {\textbf{Catálogo Service}};
+\node[db]  (db_mon)  at (16.5, 0.0) {\textbf{MongoDB}};
+
+% Microservicio Órdenes e Inventario
+\node[api] (api_ord) at (7.2, -4.6) {\textbf{API Órdenes}\\(REST)};
+\node[svc] (svc_ord) at (11.8, -4.6) {\textbf{Órdenes e}\\ \textbf{Inventario Service}};
+\node[db]  (db_pg)   at (16.5, -4.6) {\textbf{PostgreSQL}};
+
+% Cajas contenedoras de microservicios (capa de fondo)
+\begin{scope}[on background layer]
+    \node[draw=carritoBd, fill=carritoBg, rounded corners=6pt, thick,
+          fit=(api_car)(svc_car)(db_red), inner sep=13pt,
+          label={[font=\sffamily\bfseries\small, anchor=north]north:Carrito}] {};
+    \node[draw=catalogoBd, fill=catalogoBg, rounded corners=6pt, thick,
+          fit=(api_cat)(svc_cat)(db_mon), inner sep=13pt,
+          label={[font=\sffamily\bfseries\small, anchor=north]north:Catálogo}] {};
+    \node[draw=ordenesBd, fill=ordenesBg, rounded corners=6pt, thick,
+          fit=(api_ord)(svc_ord)(db_pg), inner sep=13pt,
+          label={[font=\sffamily\bfseries\small, anchor=north]north:Órdenes e Inventario}] {};
+\end{scope}
+
+% Conexiones Cliente -> Gateway -> APIs
+\draw[sync] (cli.east) -- node[above, font=\sffamily\footnotesize] {HTTPS} (gw.west);
+\draw[sync] (gw.east) -- (api_car.west);
+\draw[sync] (gw.east) -- (api_cat.west);
+\draw[sync] (gw.east) -- (api_ord.west);
+
+% Conexiones internas API -- Service -> BD
+\draw[thick, draw=black!75] (api_car.east) -- (svc_car.west);
+\draw[thick, draw=black!75] (api_cat.east) -- (svc_cat.west);
+\draw[thick, draw=black!75] (api_ord.east) -- (svc_ord.west);
+
+\draw[excl] (svc_car.east) -- node[above, align=center, font=\sffamily\scriptsize, text=dbBd] {acceso\\exclusivo} (db_red.west);
+\draw[excl] (svc_cat.east) -- node[above, align=center, font=\sffamily\scriptsize, text=dbBd] {acceso\\exclusivo} (db_mon.west);
+\draw[excl] (svc_ord.east) -- node[above, align=center, font=\sffamily\scriptsize, text=dbBd] {acceso\\exclusivo} (db_pg.west);
+
+% Comunicación inter-servicios (REST síncrono sin cruces de etiquetas)
+\draw[inter] ($(svc_car.south)+(-0.8,0)$) -- (11.0, 2.0) --
+    node[midway, lbl, text=commBlue] {consultar productos} (7.2, 2.0) -- (api_cat.north);
+
+\draw[inter] ($(svc_ord.north)+(-0.8,0)$) -- (11.0, -2.1) --
+    node[midway, lbl, text=commBlue] {validar datos} (7.2, -2.1) -- (api_cat.south);
+
+\draw[inter] ($(svc_car.south)+(0.6,0)$) -- (12.4, 3.1) --
+    node[midway, lbl, text=commBlue] {crear orden / checkout} (9.4, 3.1) -- (9.4, -3.2) -- (7.2, -3.2) -- (api_ord.north);
+
+\end{tikzpicture}%
+}
+\caption{Arquitectura de microservicios y persistencia políglota.}
+\label{fig:arquitectura}
+\end{figure}
+
+\newpage
+\section{Componentes y Justificación de Persistencia Políglota}
+
+La Tabla~\ref{tab:componentes} resume las responsabilidades de cada componente y el criterio técnico para la elección de cada motor de base de datos.
+
+\begin{table}[H]
+\centering
+\caption{Componentes de la arquitectura y motores de persistencia asignados.}
+\label{tab:componentes}
+\begin{tabularx}{\textwidth}{@{}l X l X@{}}
+\toprule
+\textbf{Componente} & \textbf{Responsabilidad} & \textbf{Motor} & \textbf{Justificación técnica} \\
+\midrule
+API Gateway & Punto único de entrada HTTPS, enrutamiento, autenticación JWT y control de tráfico. & Ninguno & Solo enruta y protege tráfico de entrada; sin estado persistente. \\
+\addlinespace
+Carrito Service & Administrar artículos temporales por usuario, totales preliminares y disparar el \textit{checkout}. & Redis & Almacenamiento en memoria con latencia sub-milisegundo y expiración automática (\texttt{TTL}) para carritos abandonados. \\
+\addlinespace
+Catálogo Service & Gestionar productos, categorías, precios y atributos variables por tipo de artículo. & MongoDB & Esquema documental flexible para atributos polimórficos (p.\ ej.\ electrónica vs.\ ropa) y lecturas rápidas. \\
+\addlinespace
+Órdenes e Inventario & Procesar órdenes de compra, controlar stock y registrar historial contable. & PostgreSQL & Transacciones ACID, integridad referencial y bloqueos de fila (\texttt{FOR UPDATE}) que impiden sobreventa. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Flujos Principales de Comunicación}
+
+\begin{enumerate}
+    \item \textbf{Consulta de catálogo:} \texttt{Cliente} $\rightarrow$ \texttt{API Gateway} $\rightarrow$ \texttt{API Catálogo} $\rightarrow$ \texttt{Catálogo Service} $\rightarrow$ \texttt{MongoDB}.
+    \item \textbf{Agregar artículo al carrito:}
+    \begin{itemize}
+        \item El cliente envía la petición a través del \textit{API Gateway} hacia \textbf{Carrito Service}.
+        \item \textbf{Carrito Service} consulta \texttt{API Catálogo} para confirmar que el producto existe, está activo y obtener su precio vigente.
+        \item Guarda el artículo en \textbf{Redis} (\texttt{HSET}) y renueva el \texttt{TTL} de la clave.
+    \end{itemize}
+    \item \textbf{Checkout y creación de orden:}
+    \begin{itemize}
+        \item \textbf{Carrito Service} adquiere un candado temporal en Redis, lee los ítems y llama a \texttt{API Órdenes}.
+        \item \textbf{Órdenes e Inventario Service} valida productos y precios contra \texttt{API Catálogo}.
+        \item En una transacción ACID en \textbf{PostgreSQL}, bloquea las filas de inventario (\texttt{FOR UPDATE}), descuenta el stock, inserta la orden, sus ítems y los movimientos de inventario, y confirma (\texttt{COMMIT}).
+        \item Al recibir respuesta exitosa, \textbf{Carrito Service} vacía el carrito en \textbf{Redis} (\texttt{DEL}).
+    \end{itemize}
+\end{enumerate}
+
+\end{document}
