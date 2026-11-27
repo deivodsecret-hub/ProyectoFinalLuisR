@@ -1,0 +1,5 @@
+HSET carrito:usr_1042 673c9a1f8b2e4c1a2b3c4d01 '{"sku":"TECH-LAP-001","nombre":"Laptop Pro 14","precio_unitario":18500.00,"cantidad":1}'
+HSET carrito:usr_1042 673c9a1f8b2e4c1a2b3c4d02 '{"sku":"ROPA-SUD-002","nombre":"Sudadera Urbana Oversize","precio_unitario":890.00,"cantidad":2}'
+EXPIRE carrito:usr_1042 604800
+HSET carrito:usr_1042:meta moneda MXN estado ACTIVO actualizado_en 2026-11-20T08:05:00Z
+EXPIRE carrito:usr_1042:meta 604800

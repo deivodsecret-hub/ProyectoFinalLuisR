@@ -1,0 +1,119 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-tabla,es-noshorthands]{babel}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{lmodern}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{listings}
+\usepackage[hidelinks]{hyperref}
+
+\definecolor{codeBg}{HTML}{F8F9FA}
+\definecolor{codeBd}{HTML}{D0D7DE}
+\definecolor{kwRed}{HTML}{B42318}
+\definecolor{strGreen}{HTML}{116329}
+\definecolor{cmtGray}{HTML}{6E7781}
+
+\lstdefinelanguage{redis}{
+    basicstyle=\ttfamily\small,
+    showstringspaces=false,
+    breaklines=true,
+    columns=fullflexible,
+    keepspaces=true,
+    frame=single,
+    backgroundcolor=\color{codeBg},
+    rulecolor=\color{codeBd},
+    morekeywords={HSET,HGETALL,HDEL,EXPIRE,TTL,SET,DEL,KEYS,NX,EX},
+    keywordstyle=\color{kwRed}\bfseries,
+    morestring=[b]',
+    stringstyle=\color{strGreen},
+    morecomment=[l]{\#},
+    commentstyle=\color{cmtGray}\itshape,
+    literate={á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1
+             {Á}{{\'A}}1 {É}{{\'E}}1 {Í}{{\'I}}1 {Ó}{{\'O}}1 {Ú}{{\'U}}1
+             {ñ}{{\~n}}1 {Ñ}{{\~N}}1
+}
+
+\title{\textbf{Estructura de Claves en Redis}\\
+\large Microservicio de Carrito de Compras}
+\author{Proyecto Final}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\section{Convención de Nombrado y Catálogo de Claves}
+
+El microservicio de \textbf{Carrito} utiliza Redis por su latencia en memoria y su expiración automática (\texttt{TTL}). Se adopta la convención jerárquica \texttt{<dominio>:<entidad\_id>[:<subrecurso>]}.
+
+\begin{table}[htbp]
+\centering
+\caption{Patrones de claves, tipos de dato y políticas de expiración en Redis.}
+\label{tab:redis-claves}
+\begin{tabularx}{\textwidth}{@{}l l l X@{}}
+\toprule
+\textbf{Patrón de clave} & \textbf{Tipo} & \textbf{TTL} & \textbf{Propósito} \\
+\midrule
+\texttt{carrito:\{usuario\_id\}} & \texttt{HASH} & 604\,800\,s (7 días) & Artículos del carrito. Cada campo (\textit{field}) es un \texttt{producto\_id} y su valor es un JSON ligero con precio y cantidad. \\
+\addlinespace
+\texttt{carrito:\{usuario\_id\}:meta} & \texttt{HASH} & 604\,800\,s (7 días) & Metadatos del carrito: \texttt{moneda}, \texttt{estado} y marca de tiempo \texttt{actualizado\_en}. \\
+\addlinespace
+\texttt{carrito:\{usuario\_id\}:lock} & \texttt{STRING} & 30\,s & Candado distribuido (\texttt{SET ... NX EX 30}) para evitar doble envío durante el \textit{checkout}. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Ejemplo de Contenido Almacenado (\texttt{usr\_1042})}
+
+\begin{table}[htbp]
+\centering
+\caption{Campos y valores almacenados en la clave \texttt{carrito:usr\_1042} (tipo \texttt{HASH}).}
+\label{tab:redis-ejemplo}
+\begin{tabularx}{\textwidth}{@{}l >{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Campo (\texttt{producto\_id})} & \textbf{Valor (JSON serializado)} \\
+\midrule
+\texttt{673c9a1f8b2e4c1a2b3c4d01} & \texttt{\{"sku": "TECH-LAP-001", "nombre": "Laptop Pro 14", "precio\_unitario": 18500.00, "cantidad": 1\}} \\
+\addlinespace
+\texttt{673c9a1f8b2e4c1a2b3c4d02} & \texttt{\{"sku": "ROPA-SUD-002", "nombre": "Sudadera Urbana Oversize", "precio\_unitario": 890.00, "cantidad": 2\}} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\noindent\textbf{Clave \texttt{carrito:usr\_1042:meta} (tipo \texttt{HASH}):}
+\begin{itemize}
+    \item \texttt{moneda}: \texttt{MXN}
+    \item \texttt{estado}: \texttt{ACTIVO}
+    \item \texttt{actualizado\_en}: \texttt{2026-11-20T08:05:00Z}
+\end{itemize}
+
+\section{Operaciones del Ciclo de Vida del Carrito}
+
+El uso de \texttt{HASH} permite agregar, actualizar o eliminar un producto puntual en complejidad $O(1)$ sin reescribir el carrito completo, y la renovación de \texttt{EXPIRE} libera automáticamente carritos abandonados.
+
+\begin{lstlisting}[language=redis, caption={Comandos Redis para gestión de ítems, TTL, bloqueo de checkout y limpieza.}]
+# 1. Agregar o actualizar productos en el carrito (complejidad O(1))
+HSET carrito:usr_1042 673c9a1f8b2e4c1a2b3c4d01 '{"sku":"TECH-LAP-001","nombre":"Laptop Pro 14","precio_unitario":18500.00,"cantidad":1}'
+HSET carrito:usr_1042 673c9a1f8b2e4c1a2b3c4d02 '{"sku":"ROPA-SUD-002","nombre":"Sudadera Urbana Oversize","precio_unitario":890.00,"cantidad":2}'
+EXPIRE carrito:usr_1042 604800
+
+# 2. Registrar metadatos y renovar TTL
+HSET carrito:usr_1042:meta moneda MXN estado ACTIVO actualizado_en 2026-11-20T08:05:00Z
+EXPIRE carrito:usr_1042:meta 604800
+
+# 3. Consultar carrito completo y tiempo restante
+HGETALL carrito:usr_1042
+TTL carrito:usr_1042
+
+# 4. Adquirir candado temporal al iniciar checkout
+SET carrito:usr_1042:lock checkout_req_001 NX EX 30
+
+# 5. Eliminar un artículo específico o vaciar el carrito tras crear la orden
+HDEL carrito:usr_1042 673c9a1f8b2e4c1a2b3c4d02
+DEL carrito:usr_1042 carrito:usr_1042:meta carrito:usr_1042:lock
+\end{lstlisting}
+
+\end{document}

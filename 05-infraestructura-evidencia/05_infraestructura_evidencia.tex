@@ -1,0 +1,172 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-tabla]{babel}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{lmodern}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{babel}
+\usepackage{booktabs}
+\usepackage[hidelinks]{hyperref}
+
+\definecolor{codeBg}{HTML}{F8F9FA}
+\definecolor{codeBd}{HTML}{D0D7DE}
+\definecolor{kwBlue}{HTML}{0550AE}
+\definecolor{cmtGray}{HTML}{6E7781}
+
+\lstset{
+    backgroundcolor=\color{codeBg},
+    frame=single,
+    rulecolor=\color{codeBd},
+    basicstyle=\ttfamily\small,
+    keywordstyle=\color{kwBlue}\bfseries,
+    commentstyle=\color{cmtGray}\itshape,
+    breaklines=true,
+    columns=fullflexible,
+    keepspaces=true,
+    showstringspaces=false,
+    literate={á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1
+             {Á}{{\'A}}1 {É}{{\'E}}1 {Í}{{\'I}}1 {Ó}{{\'O}}1 {Ú}{{\'U}}1
+             {ñ}{{\~n}}1 {Ñ}{{\~N}}1
+}
+
+\newcommand{\evidenciaplaceholder}[1]{%
+\begin{tikzpicture}
+    \draw[dashed, thick, gray] (0,0) rectangle (0.95\textwidth, 3.6cm);
+    \node[align=center, text=gray!80!black, font=\sffamily\small, text width=0.88\textwidth] at (0.475\textwidth, 1.8cm)
+        {\textbf{Espacio reservado para captura de evidencia}\\ #1};
+\end{tikzpicture}%
+}
+
+\title{\textbf{Infraestructura y Evidencias de Funcionamiento}\\
+\large Despliegue en AWS EC2, Seguridad de Red y Persistencia Políglota}
+\author{Proyecto Final --- Bases de Datos Avanzadas}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\section{Arquitectura de Infraestructura en AWS}
+
+La infraestructura está compuesta por tres instancias EC2 en AWS (Ubuntu 24.04 LTS), desplegadas en la misma VPC. Cada instancia aloja un servicio y su base de datos correspondiente conforme al patrón \textit{Database-per-Service}:
+
+\begin{table}[htbp]
+\centering
+\begin{tabular}{llll}
+\toprule
+\textbf{Instancia} & \textbf{Motor / Servicio} & \textbf{Puerto Interno} & \textbf{Acceso Público} \\
+\midrule
+\texttt{ec2-mongo-catalogo} & MongoDB 7 + Catálogo API & 27017/TCP & Solo HTTP 8000 (VPC) \\
+\texttt{ec2-redis-carrito}  & Redis 7 + Carrito API    & 6379/TCP  & Solo HTTP 8000 (VPC) \\
+\texttt{ec2-postgres-ordenes} & PostgreSQL 16 + Órdenes API & 5432/TCP & Solo HTTP 8000 (VPC) \\
+\bottomrule
+\end{tabular}
+\caption{Distribución de instancias EC2 y aislamiento de puertos.}
+\end{table}
+
+\subsection{Aislamiento de Red y Grupos de Seguridad (Security Groups)}
+Siguiendo las restricciones de seguridad:
+\begin{enumerate}
+    \item \textbf{Acceso Administrativo (SSH - 22/TCP):} Restringido exclusivamente a la dirección IP pública del equipo de desarrollo (\texttt{/32}).
+    \item \textbf{Bases de Datos (5432, 27017, 6379):} Conectividad restringida a la subred privada de la VPC (\texttt{172.31.0.0/16}). \textbf{Ningún puerto de base de datos está expuesto a Internet (\texttt{0.0.0.0/0})}.
+    \item \textbf{API Pública:} Único tráfico permitido hacia el exterior por el puerto HTTP de la aplicación.
+\end{enumerate}
+
+\section{Definición de Contenedores (\texttt{docker-compose.yml})}
+
+Cada motor de persistencia se orquesta en su respectiva instancia mediante contenedores Docker con volúmenes de inicialización automática y \textit{healthchecks}:
+
+\begin{lstlisting}[caption={Definición de servicios en \texttt{docker-compose.yml}.}]
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: ms-postgres
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: admin_password
+      POSTGRES_DB: ordenes_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - ../02-modelo-postgresql/postgres_init.sql:/docker-entrypoint-initdb.d/01_init.sql:ro
+
+  mongodb:
+    image: mongo:7
+    container_name: ms-mongo
+    environment:
+      MONGO_INITDB_DATABASE: catalogo_db
+    ports:
+      - "27017:27017"
+    volumes:
+      - ../03-modelo-mongodb/mongo_init.js:/docker-entrypoint-initdb.d/01_init.js:ro
+
+  redis:
+    image: redis:7-alpine
+    container_name: ms-redis
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "6379:6379"
+\end{lstlisting}
+
+\newpage
+\section{Evidencias de Ejecución}
+
+\noindent\textit{Instrucciones:} Al colocar las capturas en la carpeta \texttt{imagenes/}, comenta el comando \texttt{\textbackslash evidenciaplaceholder} y descomenta la línea \texttt{\textbackslash includegraphics}.
+
+\subsection{1. Infraestructura y Seguridad en AWS}
+
+\begin{figure}[htbp]
+\centering
+\evidenciaplaceholder{Captura de la consola AWS EC2 mostrando las 3 instancias activas (\texttt{running}) con sus IPs públicas y privadas.}
+% \includegraphics[width=0.92\textwidth]{imagenes/01_aws_ec2_instancias.png}
+\caption{Instancias EC2 aprovisionadas en la consola de AWS.}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\evidenciaplaceholder{Captura de las Reglas de Entrada (Inbound Rules) del Security Group demostrando que los puertos 5432, 27017 y 6379 están aislados internamente y el puerto 22 limitado a la IP administrativa.}
+% \includegraphics[width=0.92\textwidth]{imagenes/02_aws_security_groups.png}
+\caption{Reglas de seguridad en AWS Security Groups.}
+\end{figure}
+
+\newpage
+\subsection{2. Funcionamiento de PostgreSQL (Órdenes e Inventario)}
+
+\begin{figure}[htbp]
+\centering
+\evidenciaplaceholder{Captura de \texttt{psql} en la instancia de PostgreSQL mostrando las tablas creadas (\texttt{\textbackslash dt}) y los registros sembrados en \texttt{inventario}.}
+% \includegraphics[width=0.92\textwidth]{imagenes/03_postgres_evidencia.png}
+\caption{Verificación de tablas y datos iniciales en PostgreSQL.}
+\end{figure}
+
+\subsection{3. Funcionamiento de MongoDB (Catálogo)}
+
+\begin{figure}[htbp]
+\centering
+\evidenciaplaceholder{Captura de \texttt{mongosh} en la instancia de MongoDB mostrando las colecciones \texttt{categorias} y \texttt{productos} con sus documentos polimórficos.}
+% \includegraphics[width=0.92\textwidth]{imagenes/04_mongo_evidencia.png}
+\caption{Verificación de colecciones y documentos JSON en MongoDB.}
+\end{figure}
+
+\newpage
+\subsection{4. Funcionamiento de Redis (Carrito)}
+
+\begin{figure}[htbp]
+\centering
+\evidenciaplaceholder{Captura de \texttt{redis-cli} en la instancia de Redis mostrando la consulta de claves con \texttt{KEYS}, el contenido del carrito con \texttt{HGETALL} y el tiempo de vida con \texttt{TTL}.}
+% \includegraphics[width=0.92\textwidth]{imagenes/05_redis_evidencia.png}
+\caption{Verificación de estructura de claves, hashes y TTL en Redis.}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\evidenciaplaceholder{Captura de \texttt{docker compose ps} o \texttt{docker ps} en las instancias mostrando los contenedores en estado activo y saludable.}
+% \includegraphics[width=0.92\textwidth]{imagenes/06_docker_ps.png}
+\caption{Estado de los contenedores Docker en ejecución.}
+\end{figure}
+
+\end{document}
