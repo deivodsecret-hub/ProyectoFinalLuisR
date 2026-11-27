@@ -1,0 +1,211 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Todo para tu lado otaku{% endblock %}
+{% block extra_head %}
+<style>
+  /* portada hero */
+  #portada-hero {
+    position: relative;
+    margin: 0 -20px;
+    padding: 0 20px;
+  }
+  #portada-hero::before {
+    content: "";
+    position: absolute;
+    top: 0; left: 50%; width: 100vw; height: 420px;
+    transform: translateX(-50%);
+    z-index: -1;
+    clip-path: polygon(0 0, 100% 0, 100% 80%, 0 100%);
+    background:
+      radial-gradient(circle at 15% 25%, rgba(255,205,69,.22), transparent 40%),
+      radial-gradient(circle at 86% 20%, rgba(255,255,255,.15), transparent 36%),
+      linear-gradient(135deg, #fd244f 0%, #f82953 48%, #d4163e 100%);
+  }
+  .portada { display: grid; grid-template-columns: 230px 1fr 250px; gap: 20px; padding-top: 18px; margin: 0 0 8px }
+  .cats { border: 1px solid var(--line); border-radius: 4px; box-shadow: 0 8px 24px rgba(30,27,36,.12); align-self: start; background: #fff }
+  .cats a { color: #4a3c42; display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-bottom: 1px solid #f7e4ea }
+  .cats a:hover { background: #fff2f5; color: var(--acc) }
+  .cats i { font-style: normal; width: 30px; height: 30px; border: 2px solid var(--ink); border-radius: 4px; display: grid; place-items: center; background: #fff; font-weight: 900; font-size: .72rem; padding: 2px }
+  .cats a:hover i { border-color: var(--acc); color: var(--acc) }
+  .cats span { flex: 1 }
+  .cats em { font-style: normal; color: #d8b4bf }
+  .cats .mas { font-size: .85rem; color: var(--mute); border: 0 }
+
+  /* carrusel */
+  .car { position: relative; border-radius: 4px; box-shadow: 0 0 0 3px #fff, 0 10px 26px rgba(30,27,36,.20) }
+  .slide { display: none; aspect-ratio: 16/9; border-radius: 4px; align-items: center; justify-content: space-between; padding: 0 70px; gap: 20px; position: relative; overflow: hidden }
+  .slide.on { display: flex }
+  .slide h2 { margin: 0 0 6px; font-size: 2rem; font-weight: 900; line-height: 1.1 }
+  .slide p { margin: 0; font-size: 1.05rem }
+  .slide .big { font-size: 7rem; line-height: 1 }
+  .slide .bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover }
+  .car button.fl { position: absolute; top: 50%; transform: translateY(-50%); width: 38px; height: 38px; border-radius: 50%; border: 0; background: rgba(255,255,255,.92); color: var(--ink); box-shadow: 0 2px 8px rgba(30,27,36,.2); cursor: pointer; font-size: 1.3rem; z-index: 2 }
+  .car button.fl:hover { background: #fff; color: var(--acc) }
+  .car .ant { left: 12px }
+  .car .sig { right: 12px }
+  .puntos { display: flex; justify-content: center; gap: 8px; margin: 10px 0 }
+  .puntos button { width: 10px; height: 10px; border-radius: 50%; border: 2px solid #e2b8c4; background: #fff; padding: 0; cursor: pointer }
+  .puntos button.on { background: var(--acc); border-color: var(--acc) }
+  .nota { background: var(--panel); border: 1px solid var(--line); border-radius: 4px; padding: 14px 16px; font-size: .9rem; color: #5c454d }
+  .nota b { color: var(--acc) }
+  .nota p { margin: .4em 0 0 }
+
+  /* promos */
+  .promos { display: grid; gap: 10px; align-content: start }
+  .promos a { border-radius: 4px; border: 2px solid #fff; box-shadow: 0 4px 14px rgba(30,27,36,.16); aspect-ratio: 16/9; display: grid; place-items: center; text-align: center; font-weight: 900; font-size: .95rem; line-height: 1.15; padding: 6px; position: relative; overflow: hidden }
+  .promos a:hover { box-shadow: 0 0 0 2px #ffcd45, 0 6px 18px rgba(30,27,36,.22) }
+  .promos a img.bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover }
+  .promos a > div { position: relative; z-index: 1 }
+  .promos span { font-size: 1.8rem; display: block }
+
+  /* filtros */
+  .deps { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px }
+  .deps a { padding: 6px 14px; border-radius: 99px; background: #fff; border: 2px solid transparent; font-size: .88rem }
+  .deps a.on, .deps a:hover { border-color: var(--acc) }
+  .filtro { display: flex; gap: 10px; align-items: flex-end; flex-wrap: wrap; margin-bottom: 22px }
+
+  @media(max-width:960px) {
+    .portada { grid-template-columns: 1fr }
+    .cats { display: none }
+    .promos { grid-template-columns: repeat(4,1fr) }
+    .slide { padding: 0 50px }
+    .slide .big { font-size: 4rem }
+    .slide h2 { font-size: 1.4rem }
+  }
+  @media(max-width:600px) {
+    .promos { grid-template-columns: repeat(2,1fr) }
+  }
+</style>
+{% endblock %}
+{% block c %}
+
+<!-- PORTADA CON GRADIENTE, CARRUSEL Y PROMOS -->
+<section id="portada-hero">
+  <div class="portada">
+    <!-- Menú categorías -->
+    <nav class="cats" aria-label="Categorías">
+      {% for c in cats %}
+      <a href="/?categoria={{ c.slug }}">
+        <i>{{ c.emoji|default:"🛍" }}</i>
+        <span>{{ c.nombre }}</span>
+        <em>›</em>
+      </a>
+      {% empty %}
+      <a href="/"><i>🛍</i><span>Todos los productos</span><em>›</em></a>
+      {% endfor %}
+      <a class="mas" href="/">Ver todo</a>
+    </nav>
+
+    <!-- Carrusel de banners -->
+    <div>
+      <div class="car" id="car">
+        <div class="slide on" style="background:linear-gradient(120deg,#ffe3ec,#e5ecff)">
+          <img class="bg" src="{% static 'img/banners/banner-1.png' %}" alt="Preventa" onerror="this.remove()">
+          <div><h2>Preventa de figuras 1/7</h2><p>Reserva hoy las ediciones limitadas</p></div>
+          <div class="big">🗿</div>
+        </div>
+        <div class="slide" style="background:linear-gradient(120deg,#dff7ee,#e1f1ff)">
+          <img class="bg" src="{% static 'img/banners/banner-2.png' %}" alt="Novedades" onerror="this.remove()">
+          <div><h2>Manga nuevo cada semana</h2><p>Tomos en español, envío a todo México</p></div>
+          <div class="big">📘</div>
+        </div>
+        <div class="slide" style="background:linear-gradient(120deg,#fff0d9,#ffe3d6)">
+          <img class="bg" src="{% static 'img/banners/banner-3.png' %}" alt="Peluches" onerror="this.remove()">
+          <div><h2>Juguetes y artículos de personajes</h2><p>Detalles para tu cuarto otaku</p></div>
+          <div class="big">🧸</div>
+        </div>
+        <button class="fl ant" aria-label="Anterior">‹</button>
+        <button class="fl sig" aria-label="Siguiente">›</button>
+      </div>
+      <div class="puntos" id="puntos"></div>
+      <div class="nota">
+        <b>[Importante]</b> Aviso de envíos
+        <p>Los pedidos confirmados antes de las 14:00 salen el mismo día. Si tienes problemas con tu compra, escríbenos.</p>
+      </div>
+    </div>
+
+    <!-- Promos laterales -->
+    <div class="promos">
+      <a href="/?categoria=juguetes-y-articulos" style="background:#fff3d6">
+        <img class="bg" src="{% static 'img/promo/promo-snacks.png' %}" alt="" onerror="this.remove()">
+        <div><span>🍡</span>COMIDA Y SNACKS</div>
+      </a>
+      <a href="/" style="background:#ffe1e1">
+        <img class="bg" src="{% static 'img/promo/promo-ofertas.png' %}" alt="" onerror="this.remove()">
+        <div><span>🏷️</span>OFERTAS ESPECIALES</div>
+      </a>
+      <a href="/?categoria=figuras" style="background:#e3eeff">
+        <img class="bg" src="{% static 'img/promo/promo-segunda-mano.png' %}" alt="" onerror="this.remove()">
+        <div><span>📦</span>FIGURAS FAVORITAS</div>
+      </a>
+      <a href="/" style="background:#e6f7ee">
+        <img class="bg" src="{% static 'img/promo/promo-preventas.png' %}" alt="" onerror="this.remove()">
+        <div><span>⭐</span>PREVENTAS EXCLUSIVAS</div>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- CATÁLOGO -->
+<section style="margin-top:12px">
+  <!-- Filtro de categorías -->
+  <div class="deps">
+    <a href="/" class="{% if not cat %}on{% endif %}">Todos</a>
+    {% for c in cats %}<a href="/?categoria={{ c.slug }}" class="{% if c.slug == cat %}on{% endif %}">{{ c.nombre }}</a>{% endfor %}
+  </div>
+
+  <!-- Filtros de búsqueda y precio -->
+  <form class="filtro" method="get">
+    <input type="hidden" name="categoria" value="{{ cat }}">
+    <label>Buscar<br><input name="q" value="{{ q }}" placeholder="Nombre, marca…"></label>
+    <label>Precio mín.<br><input type="number" name="precio_min" value="{{ pmin }}" min="0" style="width:110px"></label>
+    <label>Precio máx.<br><input type="number" name="precio_max" value="{{ pmax }}" min="0" style="width:110px"></label>
+    <button class="btn alt" style="margin-top:auto">Filtrar</button>
+    <a class="btn min" href="/" style="margin-top:auto">Limpiar</a>
+  </form>
+
+  <h1>{% if cat %}{{ cat|title }}{% else %}Novedades WakuShop{% endif %}</h1>
+
+  {% if prods %}
+  <div class="grid">
+    {% for p in prods %}
+    <a class="card" href="{% url 'detalle' p.id %}">
+      <div class="img">
+        {{ p.emoji }}
+        {% if p.imagen %}<img src="{{ p.imagen }}" alt="" onerror="this.remove()" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">{% endif %}
+        {% if p.estado == 'preventa' %}<span class="est pre">Preventa</span>{% elif p.estado == 'agotado' %}<span class="est ago">Agotado</span>{% endif %}
+      </div>
+      <div class="n">{{ p.nombre }}</div>
+      <div class="cat">{{ p.marca }}</div>
+      <div class="p">${{ p.precio|floatformat:0 }}</div>
+    </a>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="vacio">No hay productos con esos filtros. Prueba con otro rango de precio o categoría.</div>
+  {% endif %}
+</section>
+
+<script>
+  // Carrusel
+  const slides = document.querySelectorAll('.slide');
+  const pts = document.getElementById('puntos');
+  let cur = 0;
+  slides.forEach((_, i) => {
+    const b = document.createElement('button');
+    if (i === 0) b.classList.add('on');
+    b.onclick = () => go(i);
+    pts.appendChild(b);
+  });
+  function go(n) {
+    slides[cur].classList.remove('on');
+    pts.children[cur].classList.remove('on');
+    cur = (n + slides.length) % slides.length;
+    slides[cur].classList.add('on');
+    pts.children[cur].classList.add('on');
+  }
+  document.querySelector('.ant').onclick = () => go(cur - 1);
+  document.querySelector('.sig').onclick = () => go(cur + 1);
+  setInterval(() => go(cur + 1), 5000);
+</script>
+{% endblock %}

@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}Tu carrito{% endblock %}
+{% block c %}
+<p class="cat"><a href="/">Inicio</a> › Carrito</p>
+<h1>Tu carrito</h1>
+
+{% if filas %}
+<div style="display:grid;grid-template-columns:1fr 320px;gap:24px;align-items:start">
+  <div>
+    <table>
+      <tr>
+        <th>Producto</th>
+        <th>Cantidad</th>
+        <th>Subtotal</th>
+        <th></th>
+      </tr>
+      {% for f in filas %}
+      <tr>
+        <td>
+          <div style="font-weight:700">{{ f.nombre }}</div>
+          <div class="cat">${{ f.precio_unitario|floatformat:2 }} c/u</div>
+        </td>
+        <td>
+          <form method="post" action="{% url 'cambiar' %}" style="display:flex;gap:6px;align-items:center">
+            {% csrf_token %}
+            <input type="hidden" name="pid" value="{{ f.pid }}">
+            <input type="number" name="cantidad" value="{{ f.cantidad }}" min="0" style="width:70px">
+            <button class="btn min">OK</button>
+          </form>
+        </td>
+        <td><span class="precio" style="font-size:1rem">${{ f.sub|floatformat:2 }}</span></td>
+        <td>
+          <form method="post" action="{% url 'quitar' %}">
+            {% csrf_token %}
+            <input type="hidden" name="pid" value="{{ f.pid }}">
+            <button class="btn min" style="background:#ffe2e9;color:var(--acc2)">✕</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </table>
+    <div style="margin-top:12px">
+      <a class="btn min" href="/">← Seguir comprando</a>
+    </div>
+  </div>
+
+  <!-- Resumen -->
+  <div class="box" style="position:sticky;top:20px">
+    <h2 style="margin-top:0">Resumen del pedido</h2>
+    <div style="display:flex;justify-content:space-between;margin-bottom:8px">
+      <span>Subtotal</span><span>${{ total|floatformat:2 }}</span>
+    </div>
+    <div style="display:flex;justify-content:space-between;margin-bottom:8px;color:var(--mute);font-size:.9rem">
+      <span>IVA (16%)</span><span>se suma al confirmar</span>
+    </div>
+    <hr style="border:0;border-top:1px solid var(--line);margin:12px 0">
+    <div style="display:flex;justify-content:space-between;margin-bottom:16px">
+      <strong>Total estimado</strong><span class="precio" style="font-size:1.2rem">${{ total|floatformat:2 }}</span>
+    </div>
+    <form method="post" action="{% url 'comprar' %}">
+      {% csrf_token %}
+      <button class="btn" style="width:100%;padding:12px">Confirmar compra</button>
+    </form>
+    <p class="cat" style="margin:10px 0 0;text-align:center;font-size:.8rem">Los pedidos antes de las 14:00 salen el mismo día</p>
+  </div>
+</div>
+
+{% else %}
+<div class="box vacio">
+  <div style="font-size:4rem;margin-bottom:12px">🛒</div>
+  <p>Tu carrito está vacío.</p>
+  <a class="btn" href="/">Explorar la tienda</a>
+</div>
+{% endif %}
+{% endblock %}

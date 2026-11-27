@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}¡Compra confirmada!{% endblock %}
+{% block c %}
+<div class="box" style="max-width:600px;margin:40px auto;text-align:center">
+  <div style="font-size:4rem;margin-bottom:16px">🎉</div>
+  <h1 style="margin-top:0;border:0;padding:0">¡Compra confirmada!</h1>
+  <p>Tu orden <b>#{{ orden.orden_id|stringformat:"s"|slice:":8" }}</b> por <b>${{ orden.total|floatformat:2 }}</b> (IVA incluido) quedó registrada.</p>
+  <p class="cat">Te notificaremos cuando tu paquete sea despachado.</p>
+  <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:20px">
+    <a class="btn" href="/">Seguir comprando</a>
+    <a class="btn alt" href="/historial/">Ver mis compras</a>
+  </div>
+</div>
+{% endblock %}

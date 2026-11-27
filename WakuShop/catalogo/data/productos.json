@@ -1,0 +1,568 @@
+[
+ {
+  "sku": "FIG-ESP-001",
+  "e": "🎎",
+  "nom": "Figura Guerrero Espadachín 1/7",
+  "p": 1899,
+  "est": "pre",
+  "cat": "Figuras",
+  "marca": "Hoshi Works",
+  "stock": 3,
+  "ventas": 142,
+  "cal": 4.9,
+  "nov": true,
+  "desc": "Edición limitada, acabado pintado a mano con base temática.",
+  "attrs": {
+   "Escala": "1/7",
+   "Altura": "24 cm",
+   "Material": "PVC / ABS",
+   "Edición limitada": "Sí"
+  },
+  "revs": [
+   {
+    "a": "Ana",
+    "c": 5,
+    "t": "La pintura es increíble y llegó bien empacada."
+   }
+  ]
+ },
+ {
+  "sku": "FIG-NEN-002",
+  "e": "🎎",
+  "nom": "Nendoroid Maga del Bosque",
+  "p": 799,
+  "est": "",
+  "cat": "Figuras",
+  "marca": "Good Smile",
+  "stock": 8,
+  "ventas": 118,
+  "cal": 4.8,
+  "nov": true,
+  "desc": "Incluye 3 rostros intercambiables, báculo y base articulada.",
+  "attrs": {
+   "Línea": "Nendoroid",
+   "Altura": "10 cm",
+   "Articulada": "Sí",
+   "Accesorios": "Báculo y 3 expresiones"
+  },
+  "revs": [
+   {
+    "a": "Luis",
+    "c": 5,
+    "t": "Súper detallada para su tamaño."
+   }
+  ]
+ },
+ {
+  "sku": "FIG-DRA-003",
+  "e": "🐉",
+  "nom": "Estatua Dragón Celeste 1/6",
+  "p": 3499,
+  "est": "pre",
+  "cat": "Figuras",
+  "marca": "Kuro Studio",
+  "stock": 2,
+  "ventas": 87,
+  "cal": 5,
+  "nov": true,
+  "desc": "Escultura de colección con efecto translúcido en las alas.",
+  "attrs": {
+   "Escala": "1/6",
+   "Altura": "34 cm",
+   "Material": "Resina y PVC",
+   "Peso": "1.8 kg"
+  },
+  "revs": []
+ },
+ {
+  "sku": "MOD-ROB-001",
+  "e": "🤖",
+  "nom": "Kit de Robot Gigante 1/144",
+  "p": 649,
+  "est": "",
+  "cat": "Modelos a escala",
+  "marca": "MechaLab",
+  "stock": 12,
+  "ventas": 96,
+  "cal": 4.7,
+  "nov": false,
+  "desc": "Model kit armable sin pegamento, piezas precoloreadas.",
+  "attrs": {
+   "Escala": "1/144",
+   "Grado": "HG",
+   "Piezas": "185",
+   "Requiere pegamento": "No"
+  },
+  "revs": [
+   {
+    "a": "Carlos",
+    "c": 5,
+    "t": "Muy entretenido de armar."
+   }
+  ]
+ },
+ {
+  "sku": "TOY-ZOR-001",
+  "e": "🦊",
+  "nom": "Peluche Zorro de Nueve Colas",
+  "p": 399,
+  "est": "",
+  "cat": "Categorías de juguetes",
+  "marca": "MofuMofu",
+  "stock": 15,
+  "ventas": 134,
+  "cal": 4.9,
+  "nov": true,
+  "desc": "Peluche ultrasuave con bordados de alta calidad.",
+  "attrs": {
+   "Tamaño": "28 cm",
+   "Material": "Felpa poliéster",
+   "Lavable": "A mano"
+  },
+  "revs": []
+ },
+ {
+  "sku": "CHR-POS-001",
+  "e": "🖼️",
+  "nom": "Póster Ciudad Neón 60x90 cm",
+  "p": 249,
+  "est": "",
+  "cat": "Artículos de personajes",
+  "marca": "WakuPrint",
+  "stock": 20,
+  "ventas": 75,
+  "cal": 4.6,
+  "nov": true,
+  "desc": "Impresión en papel couché mate de alto gramaje.",
+  "attrs": {
+   "Medidas": "60 × 90 cm",
+   "Papel": "Couché 250 g",
+   "Acabado": "Mate"
+  },
+  "revs": []
+ },
+ {
+  "sku": "CHR-SUD-002",
+  "e": "👕",
+  "nom": "Sudadera Urbana Oversize",
+  "p": 890,
+  "est": "",
+  "cat": "Artículos de personajes",
+  "marca": "Akiba Wear",
+  "stock": 6,
+  "ventas": 109,
+  "cal": 4.8,
+  "nov": true,
+  "desc": "Sudadera con capucha y estampado japonés en espalda.",
+  "attrs": {
+   "Talla": "M / G",
+   "Tela": "Algodón 100%",
+   "Corte": "Oversize",
+   "Color": "Negro / Carmesí"
+  },
+  "revs": [
+   {
+    "a": "Sofía",
+    "c": 5,
+    "t": "La tela está gruesa y cómoda."
+   }
+  ]
+ },
+ {
+  "sku": "CHR-AUD-003",
+  "e": "🎧",
+  "nom": "Audífonos Orejas de Gato",
+  "p": 899,
+  "est": "ago",
+  "cat": "Artículos de personajes",
+  "marca": "NekoTech",
+  "stock": 0,
+  "ventas": 164,
+  "cal": 4.7,
+  "nov": false,
+  "desc": "Diadema inalámbrica con iluminación LED RGB.",
+  "attrs": {
+   "Conexión": "Bluetooth 5.3 / Jack 3.5 mm",
+   "Batería": "18 horas",
+   "Iluminación": "RGB"
+  },
+  "revs": [
+   {
+    "a": "Diego",
+    "c": 4,
+    "t": "Se ven geniales y suenan bien."
+   }
+  ]
+ },
+ {
+  "sku": "BKG-MAN-001",
+  "e": "📘",
+  "nom": "Manga Aventura Estelar Vol. 1",
+  "p": 169,
+  "est": "",
+  "cat": "Libros y juegos",
+  "marca": "Editorial Sol",
+  "stock": 25,
+  "ventas": 185,
+  "cal": 4.9,
+  "nov": true,
+  "desc": "Primer tomo de la serie en español con sobrecubierta.",
+  "attrs": {
+   "Páginas": "196",
+   "Idioma": "Español",
+   "Formato": "Tankoubon",
+   "Sobrecubierta": "Sí"
+  },
+  "revs": [
+   {
+    "a": "Ana",
+    "c": 5,
+    "t": "Excelente traducción y papel."
+   }
+  ]
+ },
+ {
+  "sku": "TCG-ESP-001",
+  "e": "🃏",
+  "nom": "Sobre de cartas Espíritus",
+  "p": 89,
+  "est": "",
+  "cat": "Cartas coleccionables",
+  "marca": "Kami Cards",
+  "stock": 40,
+  "ventas": 210,
+  "cal": 4.8,
+  "nov": true,
+  "desc": "Sobre sellado de expansión con 10 cartas coleccionables.",
+  "attrs": {
+   "Cartas": "10 por sobre",
+   "Rareza": "1 foil garantizada",
+   "Idioma": "Español"
+  },
+  "revs": []
+ },
+ {
+  "sku": "VID-OST-001",
+  "e": "🎵",
+  "nom": "Banda sonora Aventura Estelar (CD)",
+  "p": 349,
+  "est": "",
+  "cat": "Video y música",
+  "marca": "StarSound",
+  "stock": 7,
+  "ventas": 62,
+  "cal": 4.7,
+  "nov": false,
+  "desc": "Álbum oficial con 24 pistas y libreto ilustrado.",
+  "attrs": {
+   "Formato": "Audio CD",
+   "Pistas": "24",
+   "Incluye": "Booklet 16 págs."
+  },
+  "revs": []
+ },
+ {
+  "sku": "GFT-TAZ-001",
+  "e": "☕",
+  "nom": "Taza Mágica Cambia de Color",
+  "p": 199,
+  "est": "",
+  "cat": "Juguetes y artículos",
+  "marca": "WakuHome",
+  "stock": 14,
+  "ventas": 121,
+  "cal": 4.8,
+  "nov": false,
+  "desc": "Revela el diseño completo al verter bebidas calientes.",
+  "attrs": {
+   "Capacidad": "330 ml",
+   "Material": "Cerámica térmica",
+   "Microondas": "No recomendado"
+  },
+  "revs": []
+ },
+ {
+  "sku": "FIG-RIN-004",
+  "e": "🎎",
+  "nom": "Figura Rin Kurogane Uniforme 1/7",
+  "p": 2199,
+  "est": "pre",
+  "cat": "Figuras",
+  "marca": "Crimson Craft",
+  "stock": 4,
+  "ventas": 73,
+  "cal": 4.9,
+  "nov": true,
+  "desc": "Figura sentada en sillón clásico con chaqueta escolar detallada.",
+  "attrs": {
+   "Escala": "1/7",
+   "Altura": "22 cm",
+   "Material": "PVC / ABS",
+   "Base": "Sillón incluido"
+  },
+  "revs": [
+   {
+    "a": "Valeria",
+    "c": 5,
+    "t": "Apartada desde el primer día."
+   }
+  ]
+ },
+ {
+  "sku": "FIG-MIK-005",
+  "e": "🩵",
+  "nom": "Figura Miku Pastel Sakura Ver. 1/7",
+  "p": 2450,
+  "est": "pre",
+  "cat": "Figuras",
+  "marca": "Lumiere Studio",
+  "stock": 5,
+  "ventas": 158,
+  "cal": 5,
+  "nov": true,
+  "desc": "Versión pastel con coletas translúcidas y moños primaverales.",
+  "attrs": {
+   "Escala": "1/7",
+   "Altura": "25 cm",
+   "Material": "PVC",
+   "Acabado": "Perlado pastel"
+  },
+  "revs": []
+ },
+ {
+  "sku": "FIG-KOT-006",
+  "e": "🐱",
+  "nom": "Figura Kotori Nekomimi Maid 1/8",
+  "p": 1690,
+  "est": "pre",
+  "cat": "Figuras",
+  "marca": "Hoshi Works",
+  "stock": 3,
+  "ventas": 64,
+  "cal": 4.8,
+  "nov": true,
+  "desc": "Pose dinámica con orejas de gato y vestido negro con olanes.",
+  "attrs": {
+   "Escala": "1/8",
+   "Altura": "20 cm",
+   "Material": "PVC",
+   "Edición": "Preventa 2 Dic"
+  },
+  "revs": []
+ },
+ {
+  "sku": "FIG-Z02-007",
+  "e": "🩷",
+  "nom": "Figura Zero Two Traje Piloto 1/7",
+  "p": 2690,
+  "est": "pre",
+  "cat": "Figuras",
+  "marca": "Strelizia Works",
+  "stock": 2,
+  "ventas": 192,
+  "cal": 5,
+  "nov": true,
+  "desc": "Escultura icónica con traje rojo brillante y base hexagonal.",
+  "attrs": {
+   "Escala": "1/7",
+   "Altura": "26 cm",
+   "Material": "PVC / ABS",
+   "Acabado": "Glossy"
+  },
+  "revs": [
+   {
+    "a": "Mateo",
+    "c": 5,
+    "t": "Brutal el nivel de detalle del traje."
+   }
+  ]
+ },
+ {
+  "sku": "FIG-Z02-008",
+  "e": "👑",
+  "nom": "Nendoroid Zero Two Edición Especial",
+  "p": 980,
+  "est": "",
+  "cat": "Figuras",
+  "marca": "Good Smile",
+  "stock": 9,
+  "ventas": 176,
+  "cal": 4.9,
+  "nov": true,
+  "desc": "Incluye gorra blanca de comandante, paleta y 3 expresiones.",
+  "attrs": {
+   "Línea": "Nendoroid",
+   "Altura": "10 cm",
+   "Accesorios": "Gorra y paleta",
+   "Articulada": "Sí"
+  },
+  "revs": []
+ },
+ {
+  "sku": "TOY-MAS-002",
+  "e": "👹",
+  "nom": "Peluche Chibi Máscara Demonio",
+  "p": 450,
+  "est": "",
+  "cat": "Categorías de juguetes",
+  "marca": "MofuMofu",
+  "stock": 11,
+  "ventas": 88,
+  "cal": 4.8,
+  "nov": true,
+  "desc": "Peluche coleccionable con detalles bordados en máscara y ojos.",
+  "attrs": {
+   "Altura": "22 cm",
+   "Material": "Felpa suave",
+   "Relleno": "Fibra hipoalergénica"
+  },
+  "revs": []
+ },
+ {
+  "sku": "TOY-COL-003",
+  "e": "🎀",
+  "nom": "Peluche Colegiala Lazo Verde",
+  "p": 420,
+  "est": "",
+  "cat": "Categorías de juguetes",
+  "marca": "MofuMofu",
+  "stock": 10,
+  "ventas": 79,
+  "cal": 4.7,
+  "nov": true,
+  "desc": "Diseño estilo fumo sentado para escritorio o repisa.",
+  "attrs": {
+   "Altura": "20 cm",
+   "Material": "Algodón y felpa",
+   "Estilo": "Sentado"
+  },
+  "revs": []
+ },
+ {
+  "sku": "GFT-LAM-002",
+  "e": "🏮",
+  "nom": "Lámpara Nocturna Torii LED",
+  "p": 540,
+  "est": "",
+  "cat": "Juguetes y artículos",
+  "marca": "WakuHome",
+  "stock": 6,
+  "ventas": 94,
+  "cal": 4.9,
+  "nov": true,
+  "desc": "Lámpara ambiental USB con silueta de pagoda japonesa.",
+  "attrs": {
+   "Alimentación": "USB-C",
+   "Luz": "Cálida regulable",
+   "Material": "Madera y acrílico"
+  },
+  "revs": []
+ },
+ {
+  "sku": "SNK-POK-001",
+  "e": "🍓",
+  "nom": "Pocky Fresa Edición Japón",
+  "p": 79,
+  "est": "",
+  "cat": "Juguetes y artículos",
+  "marca": "Glico Import",
+  "stock": 30,
+  "ventas": 240,
+  "cal": 4.9,
+  "nov": true,
+  "desc": "Palitos crujientes cubiertos con crema de fresa japonesa.",
+  "attrs": {
+   "Contenido": "70 g (2 sobres)",
+   "Sabor": "Fresa",
+   "Origen": "Japón"
+  },
+  "revs": []
+ },
+ {
+  "sku": "SNK-RAM-002",
+  "e": "🍜",
+  "nom": "Ramen Tonkotsu Instantáneo Bowl",
+  "p": 115,
+  "est": "",
+  "cat": "Juguetes y artículos",
+  "marca": "Ichiban",
+  "stock": 22,
+  "ventas": 168,
+  "cal": 4.8,
+  "nov": true,
+  "desc": "Tazón listo en 3 minutos con caldo cremoso y alga nori.",
+  "attrs": {
+   "Contenido": "110 g",
+   "Sabor": "Tonkotsu",
+   "Preparación": "3 minutos"
+  },
+  "revs": []
+ },
+ {
+  "sku": "SNK-BOB-003",
+  "e": "🧋",
+  "nom": "Kit Boba Tea Matcha (3 vasos)",
+  "p": 189,
+  "est": "",
+  "cat": "Juguetes y artículos",
+  "marca": "Uji Tea",
+  "stock": 15,
+  "ventas": 132,
+  "cal": 4.7,
+  "nov": true,
+  "desc": "Incluye perlas de tapioca, polvo de matcha y popotes anchos.",
+  "attrs": {
+   "Porciones": "3 bebidas",
+   "Sabor": "Matcha con leche",
+   "Incluye": "3 popotes"
+  },
+  "revs": []
+ },
+ {
+  "sku": "SNK-TAI-004",
+  "e": "🐟",
+  "nom": "Galletas Taiyaki Rellenas de Chocolate",
+  "p": 95,
+  "est": "",
+  "cat": "Juguetes y artículos",
+  "marca": "Meito",
+  "stock": 18,
+  "ventas": 145,
+  "cal": 4.8,
+  "nov": false,
+  "desc": "Crujiente barquillo en forma de pez relleno de mousse de cacao.",
+  "attrs": {
+   "Piezas": "6 unidades",
+   "Relleno": "Chocolate",
+   "Origen": "Japón"
+  },
+  "revs": []
+ },
+ {
+  "sku": "FIG-SAK-009",
+  "e": "🌸",
+  "nom": "Figura Sakura Kimono Exclusiva 1/6",
+  "p": 3199,
+  "est": "pre",
+  "cat": "Figuras",
+  "marca": "Waku Exclusive",
+  "stock": 2,
+  "ventas": 110,
+  "cal": 5,
+  "nov": true,
+  "desc": "Edición exclusiva de WakuShop con kimono floral translúcido.",
+  "attrs": {
+   "Escala": "1/6",
+   "Altura": "27 cm",
+   "Exclusividad": "Solo WakuShop",
+   "Material": "PVC / Resina"
+  },
+  "revs": [
+   {
+    "a": "Fernanda",
+    "c": 5,
+    "t": "Es exclusiva y el acabado floral está hermoso."
+   }
+  ]
+ }
+]

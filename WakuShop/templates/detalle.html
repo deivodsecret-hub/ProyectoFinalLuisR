@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}{{ p.nombre }}{% endblock %}
+{% block extra_head %}
+<style>
+  .detalle { display: grid; grid-template-columns: 1fr 1.2fr; gap: 24px }
+  .detalle .img { font-size: 8rem; aspect-ratio: 1; max-height: 380px; background: var(--panel); display: grid; place-items: center; border: 1px solid var(--line); border-radius: 6px; position: relative; overflow: hidden }
+  .rev { border-top: 1px solid var(--line); padding-top: 10px; margin-top: 10px }
+  .rev:first-child { border-top: 0; padding-top: 0; margin-top: 0 }
+  @media(max-width:700px) { .detalle { grid-template-columns: 1fr } }
+</style>
+{% endblock %}
+{% block c %}
+<p class="cat"><a href="/">Tienda</a> › <a href="/?categoria={{ p.categoria_slug }}">{{ p.categoria }}</a> › {{ p.nombre }}</p>
+
+<div class="detalle">
+  <!-- Imagen -->
+  <div class="box" style="margin:0">
+    <div class="img">
+      {{ p.emoji }}
+      {% if p.imagen %}<img src="{{ p.imagen }}" alt="{{ p.nombre }}" onerror="this.remove()" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">{% endif %}
+      {% if p.estado == 'preventa' %}<span class="est pre">Preventa</span>{% elif p.estado == 'agotado' %}<span class="est ago">Agotado</span>{% endif %}
+    </div>
+  </div>
+
+  <!-- Info -->
+  <div class="box" style="margin:0">
+    <div class="cat">{{ p.marca }} · {{ p.sku }}</div>
+    <h1 style="margin-top:6px">{{ p.nombre }}</h1>
+    <p>{{ p.descripcion }}</p>
+    <div class="precio">${{ p.precio|floatformat:0 }} {{ p.moneda }}</div>
+    <p>
+      {% if stock > 0 %}
+        {% if stock <= 3 %}<span class="tag r">Últimas {{ stock }} piezas</span>
+        {% else %}<span class="tag">{{ stock }} en existencia</span>{% endif %}
+      {% else %}<span class="tag r">Agotado</span>{% endif %}
+    </p>
+
+    {% if p.attrs %}
+    <dl class="attrs">
+      {% for k, v in p.attrs %}<dt>{{ k }}</dt><dd>{{ v }}</dd>{% endfor %}
+    </dl>
+    {% endif %}
+
+    {% if stock > 0 %}
+    <form method="post" action="{% url 'agregar' %}" style="margin-top:18px;display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+      {% csrf_token %}
+      <input type="hidden" name="pid" value="{{ p.id }}">
+      <input type="number" name="cantidad" value="1" min="1" max="{{ stock }}" style="width:80px">
+      <button class="btn">Agregar al carrito</button>
+    </form>
+    {% endif %}
+  </div>
+</div>
+
+<!-- Reseñas -->
+<div class="box">
+  <h2 style="margin-top:0">Reseñas</h2>
+  {% for r in resenas %}
+  <div class="rev">
+    <b>{{ r.autor }}</b> · {{ r.calificacion }}/5 ★<br>
+    {{ r.comentario }}
+  </div>
+  {% empty %}
+  <p class="cat" style="margin:0">Aún no hay reseñas. Sé el primero en opinar.</p>
+  {% endfor %}
+
+  <hr style="border:0;border-top:1px solid var(--line);margin:16px 0">
+  <form class="form" method="post" style="max-width:460px">
+    {% csrf_token %}
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <label style="flex:1;min-width:160px">Tu nombre<input name="autor" required placeholder="Ej. Ana"></label>
+      <label>Calificación
+        <select name="calificacion">
+          {% for n in "54321" %}<option value="{{ n }}">{{ n }} / 5 ★</option>{% endfor %}
+        </select>
+      </label>
+    </div>
+    <label>Comentario<textarea name="comentario" rows="3" required placeholder="¿Qué te pareció?"></textarea></label>
+    <div><button class="btn alt" type="submit">Publicar reseña</button></div>
+  </form>
+</div>
+{% endblock %}

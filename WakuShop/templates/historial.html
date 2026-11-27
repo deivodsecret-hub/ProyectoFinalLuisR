@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Mis compras{% endblock %}
+{% block c %}
+<p class="cat"><a href="/">Inicio</a> › Mis compras</p>
+<h1>Mis compras</h1>
+
+{% for o in ordenes %}
+<div class="box">
+  <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px">
+    <div>
+      <b>Orden #{{ o.orden_id|stringformat:"s"|slice:":8" }}</b>
+      <span class="cat"> · {{ o.creado_en|date:"d/m/Y H:i" }}</span>
+    </div>
+    <div style="display:flex;gap:10px;align-items:center">
+      <span class="tag">{{ o.estado }}</span>
+      <span class="precio" style="font-size:1.1rem">${{ o.total|floatformat:2 }}</span>
+    </div>
+  </div>
+  <table>
+    <tr><th>Producto</th><th>Cantidad</th><th>Precio unit.</th></tr>
+    {% for i in o.items.all %}
+    <tr>
+      <td>{{ i.nombre_snapshot }}</td>
+      <td>{{ i.cantidad }}</td>
+      <td>${{ i.precio_unitario|floatformat:2 }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+</div>
+{% empty %}
+<div class="box vacio">
+  <div style="font-size:4rem;margin-bottom:12px">📦</div>
+  <p>Aún no tienes compras registradas.</p>
+  <a class="btn" href="/">Ir a la tienda</a>
+</div>
+{% endfor %}
+
+<a class="btn alt" href="/">← Volver a la tienda</a>
+{% endblock %}

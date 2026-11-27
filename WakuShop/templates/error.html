@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Algo no salió bien{% endblock %}
+{% block c %}
+<div class="box" style="max-width:560px;margin:40px auto;text-align:center">
+  <div style="font-size:4rem;margin-bottom:16px">😕</div>
+  <h1 style="margin-top:0;border:0;padding:0">Algo no salió bien</h1>
+  <p>{{ msg }}</p>
+  <a class="btn" href="/">Volver a la tienda</a>
+</div>
+{% endblock %}

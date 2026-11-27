@@ -1,0 +1,8 @@
+Django==5.1.*
+psycopg2-binary
+pymongo
+redis
+gunicorn
+python-dotenv
+whitenoise
+tzdata
