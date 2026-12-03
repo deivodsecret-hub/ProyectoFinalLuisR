@@ -1888,6 +1888,7 @@
       </div>
 
       <div id="cuenta-login" style="display:none">
+        <p id="cuenta-alerta" class="box" role="alert" hidden></p>
         <div class="cols">
           <div class="box">
             <h2 style="margin-top:0">Iniciar sesión</h2>
@@ -1953,8 +1954,9 @@
       P.splice(0, P.length, ...p); ORDERS = o; CART = c.items;
     }
     async function cambiarUsuario(u) {
-      try { await api("/api/usuario", "POST", { usuario: u }); await recargarDatos(); renderCart(); renderHist(); renderGrid(); renderCat(); verProd(curSku); }
-      catch (e) { alert(e.message); }
+      await api("/api/usuario", "POST", { usuario: u });
+      await recargarDatos();
+      renderCart(); renderHist(); renderGrid(); renderCat(); verProd(curSku);
     }
     /* ====== CATEGORÍAS (las de AmiAmi, traducidas). Ícono = SVG en línea, no necesita archivos ====== */
     const s = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
@@ -2405,18 +2407,32 @@
       document.getElementById("cuenta-panel").style.display = "none";
       document.getElementById("cuenta-login").style.display = "block";
     };
-    document.getElementById("form-login").onsubmit = (ev) => {
+    async function enviarSesion(ev, nombre, correo) {
       ev.preventDefault();
-      setUser(document.getElementById("p-nom").value, document.getElementById("l-mail").value); cambiarUsuario(document.getElementById("l-mail").value);
-      document.getElementById("cuenta-login").style.display = "none";
-      document.getElementById("cuenta-panel").style.display = "block";
+      const alerta = document.getElementById("cuenta-alerta");
+      const botones = document.querySelectorAll("#cuenta-login button[type=submit]");
+      alerta.hidden = true;
+      botones.forEach(boton => boton.disabled = true);
+      try {
+        await cambiarUsuario(correo);
+        setUser(nombre, correo);
+        if (ev.target.id === "form-reg") ev.target.reset();
+        document.getElementById("cuenta-login").style.display = "none";
+        document.getElementById("cuenta-panel").style.display = "block";
+      } catch (error) {
+        alerta.textContent = error.status === 403
+          ? "La página necesita actualizarse. Recárgala e intenta de nuevo."
+          : "No pudimos iniciar tu sesión. Revisa la conexión y vuelve a intentar.";
+        alerta.hidden = false;
+      } finally {
+        botones.forEach(boton => boton.disabled = false);
+      }
+    }
+    document.getElementById("form-login").onsubmit = (ev) => {
+      return enviarSesion(ev, document.getElementById("p-nom").value, document.getElementById("l-mail").value);
     };
     document.getElementById("form-reg").onsubmit = (ev) => {
-      ev.preventDefault();
-      setUser(document.getElementById("r-nom").value, document.getElementById("r-mail").value); cambiarUsuario(document.getElementById("r-mail").value);
-      ev.target.reset();
-      document.getElementById("cuenta-login").style.display = "none";
-      document.getElementById("cuenta-panel").style.display = "block";
+      return enviarSesion(ev, document.getElementById("r-nom").value, document.getElementById("r-mail").value);
     };
     const S = [...document.querySelectorAll(".slide")], D = document.querySelector(".puntos"); let i = 0, t;
     S.forEach((s, k) => s.insertAdjacentHTML("beforeend", `<img class="bg" src="/static/img/banners/banner-${k + 1}.png" alt="" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='/static/img/banners/banner-${k + 1}.jpg'}else this.remove()">`));
