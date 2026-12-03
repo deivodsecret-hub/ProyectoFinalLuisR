@@ -8,6 +8,9 @@ llave.pem
 
 # Archivos accidentales de SCP/SSH
 ubuntu@*
+# archivos x
+instrucciones.txt
+*.txt
 
 # Temporales de compilación LaTeX
 *.aux
@@ -21,3 +24,4 @@ ubuntu@*
 # Sistema operativo
 .DS_Store
 Thumbs.db
+
