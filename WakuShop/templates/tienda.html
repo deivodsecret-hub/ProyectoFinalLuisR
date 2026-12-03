@@ -1163,6 +1163,127 @@
         grid-template-columns: 1fr
       }
     }
+
+    :is(#contacto, #cuenta) :is(input, select, textarea) {
+      border: 0;
+      border-bottom: 2px solid #e8c6d0;
+      border-radius: 0;
+      background: transparent;
+      padding-left: 2px
+    }
+
+    :is(#contacto, #cuenta) .form :is(input, select, textarea):focus {
+      outline: 0;
+      border-bottom-color: var(--acc);
+      box-shadow: none
+    }
+
+    :is(#contacto, #cuenta) .form label {
+      font-weight: 700
+    }
+
+    :is(#contacto, #cuenta) .box {
+      border-radius: 12px
+    }
+
+    #contacto .cols {
+      grid-template-columns: 1fr;
+      max-width: 680px;
+      margin: 0 auto
+    }
+
+    #contacto .cols>.box:last-child {
+      order: -1;
+      border: 2px dashed var(--acc);
+      background: #fff7f9
+    }
+
+    #contacto .attrs dt {
+      font-weight: 700;
+      color: var(--acc)
+    }
+
+    #cuenta-login .cols {
+      gap: 0;
+      max-width: 880px;
+      margin: 30px auto;
+      background: #fff;
+      border: 1px solid var(--line);
+      border-top: 4px solid var(--acc);
+      border-radius: 12px;
+      overflow: hidden
+    }
+
+    #cuenta-login .cols>.box {
+      margin: 0;
+      border: 0;
+      border-radius: 0;
+      padding: 32px
+    }
+
+    #cuenta-login .cols>.box:last-child {
+      background: #fff7f9;
+      border-left: 2px dashed var(--acc)
+    }
+
+    #cuenta-login .btn {
+      width: 100%;
+      padding: 11px
+    }
+
+    #cuenta .box.perfil {
+      background: #fff;
+      border-left: 6px solid var(--acc);
+      border-radius: 12px
+    }
+
+    #cuenta .box.perfil .avatar {
+      box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--acc)
+    }
+
+    #cuenta .stat {
+      background: #fff7f9;
+      border: 1px dashed var(--acc)
+    }
+
+    #cuenta .stat b {
+      font-size: 2rem
+    }
+
+    #c-tabs {
+      gap: 8px
+    }
+
+    #c-tabs .tab {
+      border-radius: 99px;
+      border: 1px solid var(--line)
+    }
+
+    #c-tabs .tab:hover {
+      border-color: var(--acc);
+      color: var(--acc)
+    }
+
+    #c-tabs .tab.on {
+      background: var(--acc);
+      color: #fff;
+      border-color: var(--acc)
+    }
+
+    #cuenta .c-pane .cols>.box {
+      border-top: 4px solid var(--acc)
+    }
+
+    @media(max-width:800px) {
+      #cuenta-login .cols {
+        grid-template-columns: 1fr
+      }
+
+      #cuenta-login .cols>.box:last-child {
+        border-left: 0;
+        border-top: 2px dashed var(--acc)
+      }
+    }
   </style>
 </head>
 
@@ -1221,21 +1342,21 @@
                 <h2>Preventa de figuras 1/7</h2>
                 <p>Reserva hoy las ediciones limitadas</p>
               </div>
-              <div class="big">🗿</div>
+              <div class="big"></div>
             </div>
             <div class="slide" onclick="location.hash='#banner-novedades'" style="background:linear-gradient(120deg,#dff7ee,#e1f1ff)">
               <div>
                 <h2>Manga nuevo cada semana</h2>
                 <p>Tomos en español, envío a todo México</p>
               </div>
-              <div class="big">📘</div>
+              <div class="big"></div>
             </div>
             <div class="slide" onclick="location.hash='#banner-hogar'" style="background:linear-gradient(120deg,#fff0d9,#ffe3d6)">
               <div>
                 <h2>Juguetes y artículos de personajes</h2>
                 <p>Detalles para tu cuarto otaku</p>
               </div>
-              <div class="big">🧸</div>
+              <div class="big"></div>
             </div>
             <button class="fl ant" aria-label="Anterior">‹</button><button class="fl sig"
               aria-label="Siguiente">›</button>
@@ -1247,16 +1368,16 @@
         </div>
         <div class="promos">
           <a href="#coleccion" onclick="abrirCol('promo-snacks')" style="background:#fff3d6">
-            <div><span>🍡</span>COMIDA Y SNACKS</div>
+            <div><span></span>COMIDA Y SNACKS</div>
           </a>
           <a href="#coleccion" onclick="abrirCol('promo-ofertas')" style="background:#ffe1e1">
-            <div><span>🏷️</span>OFERTAS ESPECIALES</div>
+            <div><span></span>OFERTAS ESPECIALES</div>
           </a>
           <a href="#coleccion" onclick="abrirCol('promo-segunda-mano')" style="background:#e3eeff">
-            <div><span>📦</span>FIGURAS FAVORITAS</div>
+            <div><span></span>FIGURAS FAVORITAS</div>
           </a>
           <a href="#coleccion" onclick="abrirCol('promo-preventas')" style="background:#e6f7ee">
-            <div><span>⭐</span>PREVENTAS EXCLUSIVAS</div>
+            <div><span></span>PREVENTAS EXCLUSIVAS</div>
           </a>
         </div>
       </div>
@@ -1269,7 +1390,7 @@
       <div class="detalle">
         <div class="box">
           <div class="card">
-            <div class="img" id="d-img" style="font-size:9rem">🎎<span class="est pre">Preventa</span></div>
+            <div class="img" id="d-img" style="font-size:9rem"><span class="est pre">Preventa</span></div>
           </div>
         </div>
         <div class="box">
@@ -1282,7 +1403,7 @@
           <form id="d-form" style="margin-top:18px;display:flex;flex-wrap:wrap;gap:8px;align-items:center">
             <input id="d-qty" type="number" min="1" value="1" style="width:80px">
             <button class="btn" id="d-add" type="submit">Agregar al carrito</button>
-            <button class="btn min" id="d-fav" type="button" style="padding:9px 14px">♡ Guardar en favoritos</button>
+            <button class="btn min" id="d-fav" type="button" style="padding:9px 14px">Guardar en favoritos</button>
           </form>
         </div>
       </div>
@@ -1297,11 +1418,11 @@
             </label>
             <label>Calificación
               <select id="r-cal">
-                <option value="5">5 / 5 ★</option>
-                <option value="4">4 / 5 ★</option>
-                <option value="3">3 / 5 ★</option>
-                <option value="2">2 / 5 ★</option>
-                <option value="1">1 / 5 ★</option>
+                <option value="5">5 / 5</option>
+                <option value="4">4 / 5</option>
+                <option value="3">3 / 5</option>
+                <option value="2">2 / 5</option>
+                <option value="1">1 / 5</option>
               </select>
             </label>
           </div>
@@ -2124,7 +2245,7 @@
     /* ====== RANKING Y NOVEDADES ====== */
     function renderRank() {
       const top = [...P].sort((a, b) => b.ventas - a.ventas);
-      document.getElementById("rank-list").innerHTML = top.map((x, k) => `<div class="rank-item"><div class="rank-num">#${k + 1}</div><div style="font-size:2.6rem;line-height:1">${x.e}</div><div style="flex:1;min-width:200px"><b>${x.nom}</b><div class="cat">${x.cat} · ★ ${x.cal.toFixed(1)} · ${x.ventas} vendidos</div></div><div class="precio" style="font-size:1.15rem">$${x.p.toLocaleString("es-MX")}</div><a class="btn min" href="#detalle" onclick="verProd('${x.sku}')">Ver producto</a></div>`).join("");
+      document.getElementById("rank-list").innerHTML = top.map((x, k) => `<div class="rank-item"><div class="rank-num">#${k + 1}</div><div style="font-size:2.6rem;line-height:1">${x.e}</div><div style="flex:1;min-width:200px"><b>${x.nom}</b><div class="cat">${x.cat} · ${x.cal.toFixed(1)} · ${x.ventas} vendidos</div></div><div class="precio" style="font-size:1.15rem">$${x.p.toLocaleString("es-MX")}</div><a class="btn min" href="#detalle" onclick="verProd('${x.sku}')">Ver producto</a></div>`).join("");
     }
     renderRank();
     function filtrarNov(tipo) {
@@ -2152,11 +2273,11 @@
       qtyEl.max = Math.max(1, x.stock); qtyEl.value = 1; qtyEl.disabled = x.stock <= 0;
       addBtn.disabled = x.stock <= 0; addBtn.textContent = x.stock <= 0 ? "Sin existencias" : "Agregar al carrito";
       const isFav = FAVS.includes(x.sku);
-      document.getElementById("d-fav").textContent = isFav ? "♥ En tus favoritos" : "♡ Guardar en favoritos";
+      document.getElementById("d-fav").textContent = isFav ? "En tus favoritos" : "Guardar en favoritos";
       renderRevs(x);
     }
     function renderRevs(x) {
-      document.getElementById("d-revs").innerHTML = x.revs.length ? x.revs.map(r => `<div class="rev"><b>${r.a}</b> · ${r.c}/5 ★<br>${r.t}</div>`).join("") : '<p class="cat" style="margin:0">Sé el primero en opinar sobre este producto.</p>';
+      document.getElementById("d-revs").innerHTML = x.revs.length ? x.revs.map(r => `<div class="rev"><b>${r.a}</b> · ${r.c}/5<br>${r.t}</div>`).join("") : '<p class="cat" style="margin:0">Sé el primero en opinar sobre este producto.</p>';
     }
     document.getElementById("d-rev-form").onsubmit = async (ev) => {
       ev.preventDefault();
